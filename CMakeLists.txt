@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 
 project(GameText VERSION 1.0)
+enable_testing()
 
 enable_testing()
 
@@ -10,9 +11,14 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
 
 add_executable(game_text game_text.c)
+
 add_executable(game_test_yomounier game_test_yomounier.c)
+add_executable(game_test_jselmani game_test_jselmani.c)
+
 
 add_test(test_yomounier_dummy ./game_test_yomounier dummy)
+add_test(test_jselmani_dummy ./game_test_jselmani dummy)
+
 
 target_link_libraries(game_text PRIVATE game)
 
