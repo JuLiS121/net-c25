@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void test_dummy()
+int test_dummy()
 {
     return EXIT_SUCCESS;
 }
