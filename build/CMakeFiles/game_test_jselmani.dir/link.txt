@@ -1,0 +1,1 @@
+/usr/bin/cc CMakeFiles/game_test_jselmani.dir/game_test_jselmani.c.o -o game_test_jselmani   -L/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25

@@ -1,0 +1,18 @@
+Start testing: Oct 14 16:15 CEST
+----------------------------------------------------------
+1/1 Testing: test_jselmani_dummy
+1/1 Test: test_jselmani_dummy
+Command: "/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build/game_test_jselmani" "dummy"
+Directory: /autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build
+"test_jselmani_dummy" start time: Oct 14 16:15 CEST
+Output:
+----------------------------------------------------------
+<end of output>
+Test time =   0.00 sec
+----------------------------------------------------------
+Test Passed.
+"test_jselmani_dummy" end time: Oct 14 16:15 CEST
+"test_jselmani_dummy" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Oct 14 16:15 CEST
