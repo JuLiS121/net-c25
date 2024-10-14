@@ -1,1 +1,0 @@
-/usr/bin/cc CMakeFiles/game_text.dir/game_text.c.o -o game_text   -L/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25  -Wl,-rpath,/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25 -lgame

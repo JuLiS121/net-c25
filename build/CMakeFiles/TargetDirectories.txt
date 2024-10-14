@@ -1,5 +1,0 @@
-/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build/CMakeFiles/game_text.dir
-/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build/CMakeFiles/game_test_jselmani.dir
-/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build/CMakeFiles/test.dir
-/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build/CMakeFiles/edit_cache.dir
-/autofs/unityaccount/cremi/jselmani/td5techno/queue/td5techno1/net-c25/build/CMakeFiles/rebuild_cache.dir
