@@ -20,6 +20,8 @@ add_executable(game_test_jpaulhiac game_test_jpaulhiac.c)
 add_test(test_yomounier_dummy ./game_test_yomounier dummy)
 add_test(test_jselmani_dummy ./game_test_jselmani dummy)
 add_test(test_jpaulhiac_dummy ./game_test_jpaulhiac dummy)
+add_test(test_jpaulhiac_new_empty ./game_test_jpaulhiac new_empty)
+add_test(test_jpaulhiac_equal ./game_test_jpaulhiac equal)
 
 
 target_link_libraries(game_text PRIVATE game)
