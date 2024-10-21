@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include"game.h"
+#include"game_aux.h"
 
 int test_dummy(void){
     return EXIT_SUCCESS;
@@ -9,6 +11,10 @@ void usage(int argc, char *argv[])
 {
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
+}
+
+void test_game_new(shape* shapes, direction* orientations){
+
 }
 
 int main(int argc, char* argv[]){
