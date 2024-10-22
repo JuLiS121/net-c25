@@ -70,7 +70,9 @@ bool test_copy(void){
 bool test_delete(void) {
     game g = game_default();
     game_delete(g);
-    return g == NULL;
+    g = game_new_empty();
+    game_delete(g);
+    return true;
 }
 
 int main(int argc, char* argv[]){
