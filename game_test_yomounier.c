@@ -58,8 +58,6 @@ bool test_new(void){
         }
         
     }
-    game_delete(g1);
-    game_delete(g2);
     return true;
 }
 
@@ -67,6 +65,12 @@ bool test_copy(void){
     game g1 = game_default();
     game g2 = game_copy(g1);
     return game_equal(g1, g2, false);
+}
+
+bool test_delete(void) {
+    game g = game_default();
+    game_delete(g);
+    return g == NULL;
 }
 
 int main(int argc, char* argv[]){
@@ -82,6 +86,9 @@ int main(int argc, char* argv[]){
     }
     else if (strcmp("copy", argv[1]) == 0) {
         ok = test_copy();
+    }
+    else if (strcmp("delete", argv[1]) == 0) {
+        ok = test_delete();
     }
     if (ok) {
         fprintf(stderr, "Test %s returned succes!\n", argv[1]);
