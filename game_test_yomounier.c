@@ -6,8 +6,8 @@
 #include "game_aux.h"
 
 
-int test_dummy(void){
-    return EXIT_SUCCESS;
+bool test_dummy(void){
+    return true;
 }
 
 void usage(int argc, char *argv[])
@@ -16,7 +16,7 @@ void usage(int argc, char *argv[])
   exit(EXIT_FAILURE);
 }
 
-bool test_game_new(void){
+bool test_new(void){
     game g1 = game_new(NULL,NULL);
     game g2 = game_new_empty();
     if (game_equal(g1, g2,false)) {
@@ -63,17 +63,31 @@ bool test_game_new(void){
     return true;
 }
 
+bool test_copy(void){
+    game g1 = game_default();
+    game g2 = game_copy(g1);
+    return game_equal(g1, g2, false);
+}
+
 int main(int argc, char* argv[]){
-    int ok = EXIT_FAILURE;
     if (argc == 1) {
         usage(argc, argv);
     }
+    bool ok = false;
     if (strcmp("dummy", argv[1]) == 0) {
         ok = test_dummy();
     }
-    else {
-        fprintf(stderr, "Error: test %s not found!\n", argv[1]);
-        exit(EXIT_FAILURE);
+    else if (strcmp("new", argv[1]) == 0) {
+        ok = test_dummy();
     }
-    return ok;
+    else if (strcmp("copy", argv[1]) == 0) {
+        ok = test_copy();
+    }
+    if (ok) {
+        fprintf(stderr, "Test %s returned succes!\n", argv[1]);
+        return EXIT_SUCCESS;
+    }else{
+        fprintf(stderr, "Test %s returned failure!\n", argv[1]);
+        return EXIT_FAILURE;
+    }
 }

@@ -18,7 +18,8 @@ add_executable(game_test_jpaulhiac game_test_jpaulhiac.c)
 
 
 add_test(test_yomounier_dummy ./game_test_yomounier dummy)
-add_test(test_yomounier_game_new ./game_test_yomounier game_new)
+add_test(test_yomounier_new ./game_test_yomounier new)
+add_test(test_yomounier_copy ./game_test_yomounier copy)
 
 add_test(test_jselmani_dummy ./game_test_jselmani dummy)
 

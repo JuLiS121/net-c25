@@ -44,7 +44,7 @@ int main(int argc, char *argv[]){
         ok = test_dummy();
     }else if(strcmp("new_empty",argv[1]) == 0){
         ok = test_new_empty();
-    }else if(strcmp("new_empty",argv[1]) == 0){
+    }else if(strcmp("equal",argv[1]) == 0){
         ok = test_equal();
     }else{
         exit(EXIT_FAILURE);
