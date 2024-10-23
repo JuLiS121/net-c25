@@ -27,6 +27,8 @@ add_test(test_jselmani_dummy ./game_test_jselmani dummy)
 add_test(test_jpaulhiac_dummy ./game_test_jpaulhiac dummy)
 add_test(test_jpaulhiac_new_empty ./game_test_jpaulhiac new_empty)
 add_test(test_jpaulhiac_equal ./game_test_jpaulhiac equal)
+add_test(test_jpaulhiac_won ./game_test_jpaulhiac won)
+add_test(test_jpaulhiac_has_half_edge ./game_test_jpaulhiac has_half_edge)
 
 
 target_link_libraries(game_text PRIVATE game)

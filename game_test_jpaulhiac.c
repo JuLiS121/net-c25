@@ -11,8 +11,8 @@ bool test_dummy(void){
 
 bool test_new_empty(void){
     game g = game_new_empty();
-    for(int i=0; i<5; i++){
-        for(int j=0; j<5; j++){
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j=0; j<DEFAULT_SIZE; j++){
             if(game_get_piece_orientation(g,i,j) != NORTH) return false;
             if(game_get_piece_shape(g,i,j) != EMPTY) return false;
         }
@@ -31,7 +31,36 @@ bool test_equal(void){
 }
 
 bool test_won(void){
-    
+    game g = game_default_solution();
+    if(!game_won(g)) return false;
+    return true;
+}
+
+bool test_has_half_edge(void){
+    game g = game_default();
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j=0; j<DEFAULT_SIZE; j++){
+            if(game_get_piece_shape(g,i,j) == ENDPOINT){
+                direction d = game_get_piece_orientation(g,i,j);
+                if(!game_has_half_edge(g,i,j,d)) return false;
+            }
+            else if(game_get_piece_shape(g,i,j) == (SEGMENT || CORNER)){
+                int cpt = 0;
+                for(direction d=0; d<NB_DIRS; d++){
+                    if(game_has_half_edge(g,i,j,d)) cpt++;
+                }
+                if(cpt != 2) return false;
+            }
+            else if(game_get_piece_shape(g,i,j) == TEE){
+                int cpt = 0;
+                for(direction d=0; d<NB_DIRS; d++){
+                    if(game_has_half_edge(g,i,j,d)) cpt++;
+                }
+                if(cpt != 3) return false;
+            }
+        }
+    }
+    return true;
 }
 
 int main(int argc, char *argv[]){
@@ -46,6 +75,10 @@ int main(int argc, char *argv[]){
         ok = test_new_empty();
     }else if(strcmp("equal",argv[1]) == 0){
         ok = test_equal();
+    }else if(strcmp("won",argv[1]) == 0){
+        ok = test_won();
+    }else if(strcmp("has_half_edge",argv[1]) == 0){
+        ok = test_has_half_edge();
     }else{
         exit(EXIT_FAILURE);
     }
