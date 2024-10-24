@@ -19,7 +19,7 @@ void usage(int argc, char *argv[])
 bool test_new(void){
     game g1 = game_new(NULL,NULL);
     game g2 = game_new_empty();
-    if (game_equal(g1, g2,false)) {
+    if (!game_equal(g1, g2,false)) {
         return false;
     }
     int size = DEFAULT_SIZE * DEFAULT_SIZE;
@@ -123,7 +123,7 @@ int main(int argc, char* argv[]){
         ok = test_dummy();
     }
     else if (strcmp("new", argv[1]) == 0) {
-        ok = test_dummy();
+        ok = test_new();
     }
     else if (strcmp("copy", argv[1]) == 0) {
         ok = test_copy();
