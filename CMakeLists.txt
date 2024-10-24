@@ -33,6 +33,7 @@ add_test(test_jpaulhiac_new_empty ./game_test_jpaulhiac new_empty)
 add_test(test_jpaulhiac_equal ./game_test_jpaulhiac equal)
 add_test(test_jpaulhiac_won ./game_test_jpaulhiac won)
 add_test(test_jpaulhiac_has_half_edge ./game_test_jpaulhiac has_half_edge)
+add_test(test_jpaulhiac_is_well_paired ./game_test_jpaulhiac is_well_paired)
 
 
 target_link_libraries(game_text PRIVATE game)

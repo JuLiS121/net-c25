@@ -34,6 +34,7 @@ bool test_equal(void){
 bool test_won(void){
     game g = game_default_solution();
     if(!game_won(g)) return false;
+    game_delete(g);
     return true;
 }
 
@@ -61,6 +62,20 @@ bool test_has_half_edge(void){
             }
         }
     }
+    game_delete(g);
+    return true;
+}
+
+bool test_is_well_paired(void){
+    game g = game_default_solution();
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j=0; j<DEFAULT_SIZE; j++){
+            for(direction d=0; d<NB_DIRS; d++){
+                if(game_check_edge(g,i,j,d) == MISMATCH) return false;
+            }
+        }
+    }
+    game_delete(g);
     return true;
 }
 
@@ -80,6 +95,8 @@ int main(int argc, char *argv[]){
         ok = test_won();
     }else if(strcmp("has_half_edge",argv[1]) == 0){
         ok = test_has_half_edge();
+    }else if(strcmp("is_well_paired",argv[1]) == 0){
+        ok = test_is_well_paired();
     }else{
         exit(EXIT_FAILURE);
     }
