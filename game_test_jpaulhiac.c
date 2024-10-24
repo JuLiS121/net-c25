@@ -25,6 +25,7 @@ bool test_equal(void){
     game g1 = game_default();
     game g2 = game_default();
     if(!game_equal(g1,g2,false)) return false;
+    if(!game_equal(g1,g2,true)) return false;
     game_delete(g1);
     game_delete(g2);
     return true;
