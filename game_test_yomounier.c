@@ -75,6 +75,32 @@ bool test_delete(void) {
     return true;
 }
 
+bool test_get_shape(void) {
+    int size = DEFAULT_SIZE * DEFAULT_SIZE;
+    shape shapes[size];
+    for (int i = 0; i < size; i++) {
+        shapes[i] = TEE;
+    }
+    shapes[DEFAULT_SIZE + 1] = CORNER;
+    game g = game_new(shapes, NULL);
+    return game_get_piece_shape(g, 1, 1) == CORNER && game_get_piece_shape(g, 0, 0) == TEE;
+}
+
+bool test_get_orientation(void) {
+    int size = DEFAULT_SIZE * DEFAULT_SIZE;
+    shape shapes[size];
+    for (int i = 0; i < size; i++) {
+        shapes[i] = TEE;
+    }
+    direction directions[size];
+    for (int i = 0; i < size; i++) {
+        directions[i] = EAST;
+    }
+    directions[DEFAULT_SIZE + 1] = SOUTH;
+    game g = game_new(shapes, directions);
+    return game_get_piece_orientation(g, 1, 1) == SOUTH && game_get_piece_orientation(g, 0, 0) == EAST;
+}
+
 int main(int argc, char* argv[]){
     if (argc == 1) {
         usage(argc, argv);
@@ -88,6 +114,12 @@ int main(int argc, char* argv[]){
     }
     else if (strcmp("copy", argv[1]) == 0) {
         ok = test_copy();
+    }
+    else if (strcmp("get_shape", argv[1]) == 0) {
+        ok = test_get_shape();
+    }
+    else if (strcmp("get_orientation", argv[1]) == 0) {
+        ok = test_get_orientation();
     }
     else if (strcmp("delete", argv[1]) == 0) {
         ok = test_delete();
