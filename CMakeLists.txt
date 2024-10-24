@@ -23,6 +23,8 @@ add_test(test_yomounier_copy ./game_test_yomounier copy)
 add_test(test_yomounier_delete ./game_test_yomounier delete)
 add_test(test_yomounier_get_shape ./game_test_yomounier get_shape)
 add_test(test_yomounier_get_orientation ./game_test_yomounier get_orientation)
+add_test(test_yomounier_play_move ./game_test_yomounier play_move)
+add_test(test_yomounier_game_default ./game_test_yomounier game_default)
 
 add_test(test_jselmani_dummy ./game_test_jselmani dummy)
 
