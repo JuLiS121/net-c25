@@ -99,6 +99,30 @@ bool test_is_connected(void){
     return true;
 }
 
+bool test_check_edge(void){
+    game g = game_default();
+    uint i_ad, j_ad;
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j=0; j<DEFAULT_SIZE; j++){
+            for(direction d=0; d<NB_DIRS; d++){
+                if(game_has_half_edge(g,i,j,d) && game_get_ajacent_square(g,i,j,d,&i_ad,&j_ad)){
+                    if(game_check_edge(g,i,j,d) == EMPTY) return false;
+                }
+                else if(game_has_half_edge(g,i,j,d) && !game_get_ajacent_square(g,i,j,d,&i_ad,&j_ad)){
+                    if(game_check_edge(g,i,j,d) != MISMATCH) return false;
+                }
+                else if(!game_has_half_edge(g,i,j,d) && game_get_ajacent_square(g,i,j,d,&i_ad,&j_ad)){
+                    if(game_check_edge(g,i,j,d) == MATCH) return false;
+                }
+                else if(!game_has_half_edge(g,i,j,d) && !game_get_ajacent_square(g,i,j,d,&i_ad,&j_ad)){
+                    if(game_check_edge(g,i,j,d) != EMPTY) return false;
+                }
+            }
+        }
+    }
+    return true;
+}
+
 int main(int argc, char *argv[]){
     if(argc == 1){
         return EXIT_FAILURE;
@@ -119,6 +143,8 @@ int main(int argc, char *argv[]){
         ok = test_is_well_paired();
     }else if(strcmp("is_connected",argv[1]) == 0){
         ok = test_is_connected();
+    }else if(strcmp("check_edge",argv[1]) == 0){
+        ok = test_check_edge();
     }else{
         exit(EXIT_FAILURE);
     }
