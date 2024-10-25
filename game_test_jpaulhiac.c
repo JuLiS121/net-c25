@@ -78,6 +78,23 @@ bool test_is_well_paired(void){
             }
         }
     }
+    if(!game_is_well_paired(g)) return false;
+    game_delete(g);
+    return true;
+}
+
+bool test_is_connected(void){
+    game g = game_default_solution();
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j=0; j<DEFAULT_SIZE; j++){
+            if(game_get_piece_shape(g,i,j) != EMPTY){
+                for(direction d=0; d<NB_DIRS; d++){
+                    if(game_check_edge(g,i,j,d) == EMPTY && game_has_half_edge(g,i,j,d)) return false;
+                }
+            }
+        }
+    }
+    if(!game_is_connected(g)) return false;
     game_delete(g);
     return true;
 }
@@ -100,6 +117,8 @@ int main(int argc, char *argv[]){
         ok = test_has_half_edge();
     }else if(strcmp("is_well_paired",argv[1]) == 0){
         ok = test_is_well_paired();
+    }else if(strcmp("is_connected",argv[1]) == 0){
+        ok = test_is_connected();
     }else{
         exit(EXIT_FAILURE);
     }
