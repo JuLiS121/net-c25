@@ -120,6 +120,7 @@ bool test_check_edge(void){
             }
         }
     }
+    game_delete(g);
     return true;
 }
 
