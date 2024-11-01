@@ -10,7 +10,7 @@ bool test_dummy()
     return true;
 }
 
-bool test_print_game() {
+bool test_game_print() {
     game g = game_new_empty();
     if (!g) return false;
 
@@ -203,7 +203,7 @@ int main(int argc, char *argv[])
         ok = test_dummy();
     }
     else if (strcmp(argv[1], "game_print") == 0) {
-        ok = test_dummy();
+        ok = test_game_print();
     }
     else if(strcmp(argv[1],"default_solution") == 0) {
         ok = test_game_default_solution();
