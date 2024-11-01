@@ -27,6 +27,13 @@ add_test(test_yomounier_play_move ./game_test_yomounier play_move)
 add_test(test_yomounier_game_default ./game_test_yomounier game_default)
 
 add_test(test_jselmani_dummy ./game_test_jselmani dummy)
+add_test(test_jselmani_game_print ./game_test_jselmani game_print)
+add_test(test_jselmani_default_solution ./game_test_jselmani default_solution)
+add_test(test_jselmani_shuffle_orientation ./game_test_jselmani shuffle_orientation)
+add_test(test_jselmani_reset_orientation ./game_test_jselmani reset_orientation)
+add_test(test_jselmani_set_piece_orientation ./game_test_jselmani set_piece_orientation)
+add_test(test_jselmani_set_piece_shape ./game_test_jselmani set_piece_shape)
+add_test(test_jselmani_get_ajacent_square ./game_test_jselmani get_ajacent_square)
 
 add_test(test_jpaulhiac_dummy ./game_test_jpaulhiac dummy)
 add_test(test_jpaulhiac_new_empty ./game_test_jpaulhiac new_empty)

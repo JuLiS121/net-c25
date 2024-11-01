@@ -1,25 +1,238 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <stdbool.h>
+#include "game.h"
+#include "game_aux.h"
 
-int test_dummy()
+bool test_dummy()
 {
-    return EXIT_SUCCESS;
+    return true;
+}
+
+bool test_print_game() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    printf("Testing game_print on an empty game board:\n");
+    game_print(g);
+
+    game_delete(g);
+    return true;
+}
+
+bool test_game_default_solution() {
+    game g = game_default_solution();
+    if (!g) return false;
+
+    bool is_correct = true;
+
+    if (!game_is_well_paired(g)) {
+        is_correct = false;
+        printf("Error: Solution is not well-paired.\n");
+    }
+
+    if (!game_is_connected(g)) {
+        is_correct = false;
+        printf("Error: Solution is not connected.\n");
+    }
+
+    if (!game_won(g)) {
+        is_correct = false;
+        printf("Error: Solution is not a winning state.\n");
+    }
+
+    game_delete(g);
+    return is_correct;
+}
+
+bool test_game_shuffle_orientation() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    game_set_piece_shape(g, 1, 1, ENDPOINT);
+    game_set_piece_shape(g, 2, 1, SEGMENT);
+    game_set_piece_shape(g, 3, 1, CORNER);
+    game_set_piece_shape(g, 4, 1, TEE);
+    game_set_piece_shape(g, 3, 2, ENDPOINT);
+
+    direction original_orientations[DEFAULT_SIZE * DEFAULT_SIZE];
+    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        original_orientations[i] = game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE);
+    }
+
+    game_shuffle_orientation(g);
+
+    bool is_shuffled = false;
+    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        if (game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE) != original_orientations[i]) {
+            is_shuffled = true;
+            break;
+        }
+    }
+
+    direction reshuffled_orientations[DEFAULT_SIZE * DEFAULT_SIZE];
+    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        reshuffled_orientations[i] = game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE);
+    }
+    game_shuffle_orientation(g);
+    bool is_different = false;
+    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        if (game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE) != reshuffled_orientations[i]) {
+            is_different = true;
+            break;
+        }
+    }
+
+    game_delete(g);
+    return is_shuffled && is_different;
+}
+
+bool test_game_set_piece_orientation() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    game_set_piece_orientation(g, 1, 2, EAST);
+    if (game_get_piece_orientation(g, 1, 2) != EAST) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, NORTH);
+    if (game_get_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != NORTH) {
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
+}
+
+bool test_game_reset_orientation() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        game_set_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE, rand() % NB_DIRS);
+    }
+
+    game_reset_orientation(g);
+
+    bool are_all_north = true;
+    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
+        if (game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE) != NORTH) {
+            are_all_north = false;
+            break;
+        }
+    }
+
+    game_delete(g);
+    return are_all_north;
+}
+
+bool test_game_set_piece_shape() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    game_set_piece_shape(g, 1, 2, ENDPOINT);
+    if (game_get_piece_shape(g, 1, 2) != ENDPOINT) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, CORNER);
+    if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != CORNER) {
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
+}
+
+bool test_game_get_ajacent_square() {
+    game g = game_new_empty();
+    if (!g) return false;
+
+    uint i_next, j_next;
+    if (!game_get_ajacent_square(g, 1, 2, NORTH, &i_next, &j_next) || i_next != 0 || j_next != 2) {
+        game_delete(g);
+        return false;
+    }
+    if (!game_get_ajacent_square(g, 1, 2, EAST, &i_next, &j_next) || i_next != 1 || j_next != 3) {
+        game_delete(g);
+        return false;
+    }
+    if (!game_get_ajacent_square(g, 1, 2, SOUTH, &i_next, &j_next) || i_next != 2 || j_next != 2) {
+        game_delete(g);
+        return false;
+    }
+    if (!game_get_ajacent_square(g, 1, 2, WEST, &i_next, &j_next) || i_next != 1 || j_next != 1) {
+        game_delete(g);
+        return false;
+    }
+
+    if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+    }
+    if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, SOUTH, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+    }
+
+    game_delete(g);
+    return true;
+}
+
+void usage(int argc, char *argv[])
+{
+    fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
+    exit(EXIT_FAILURE);
 }
 
 int main(int argc, char *argv[])
 {
-    if (argc != 2)
-    {
+    if (argc == 1)
+        usage(argc, argv);
+
+    fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
+    bool ok = false;
+
+    if (strcmp(argv[1], "dummy") == 0) {
+        ok = test_dummy();
+    }
+    else if (strcmp(argv[1], "game_print") == 0) {
+        ok = test_dummy();
+    }
+    else if(strcmp(argv[1],"default_solution") == 0) {
+        ok = test_game_default_solution();
+    }
+    else if(strcmp(argv[1],"shuffle_orientation") == 0) {
+        ok = test_game_shuffle_orientation();
+    }
+    else if(strcmp(argv[1],"reset_orientation") == 0) {
+        ok = test_game_reset_orientation();
+    }
+    else if(strcmp(argv[1],"set_piece_orientation") == 0) {
+        ok = test_game_set_piece_orientation();
+    }
+    else if(strcmp(argv[1],"set_piece_shape") == 0) {
+        ok = test_game_set_piece_shape();
+    }
+    else if(strcmp(argv[1],"get_ajacent_square") == 0) {
+        ok = test_game_get_ajacent_square();
+    }
+    else {
+        fprintf(stderr, "Error: test \"%s\" not found!\n", argv[1]);
         return EXIT_FAILURE;
     }
 
-    if (strcmp(argv[1], "dummy") == 0)
-    {
-        test_dummy();
-    }
-    else
-    {
+    if (ok) {
+        fprintf(stderr, "Test \"%s\" finished: SUCCESS\n", argv[1]);
+        return EXIT_SUCCESS;
+    } else {
+        fprintf(stderr, "Test \"%s\" finished: FAILURE\n", argv[1]);
         return EXIT_FAILURE;
     }
 }
