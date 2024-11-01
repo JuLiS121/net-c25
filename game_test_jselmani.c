@@ -50,56 +50,69 @@ bool test_game_shuffle_orientation() {
     game g = game_new_empty();
     if (!g) return false;
 
-    game_set_piece_shape(g, 1, 1, ENDPOINT);
-    game_set_piece_shape(g, 2, 1, SEGMENT);
-    game_set_piece_shape(g, 3, 1, CORNER);
-    game_set_piece_shape(g, 4, 1, TEE);
-    game_set_piece_shape(g, 3, 2, ENDPOINT);
-
-    direction original_orientations[DEFAULT_SIZE * DEFAULT_SIZE];
-    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-        original_orientations[i] = game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE);
-    }
-
+    game_set_piece_shape(g, 2, 2, TEE);
+    game_set_piece_orientation(g, 2, 2, NORTH);
+    
+    shape empty_shape = game_get_piece_shape(g, 0, 0);
+    
     game_shuffle_orientation(g);
-
-    bool is_shuffled = false;
-    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-        if (game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE) != original_orientations[i]) {
-            is_shuffled = true;
-            break;
-        }
+    if (game_get_piece_shape(g, 0, 0) != empty_shape) {
+        game_delete(g);
+        return false;
     }
-
-    direction reshuffled_orientations[DEFAULT_SIZE * DEFAULT_SIZE];
-    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-        reshuffled_orientations[i] = game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE);
-    }
-    game_shuffle_orientation(g);
-    bool is_different = false;
-    for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-        if (game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE) != reshuffled_orientations[i]) {
-            is_different = true;
-            break;
+    
+    game g2 = game_new_empty();
+    game_set_piece_shape(g2, 0, 0, SEGMENT);
+    game_set_piece_orientation(g2, 0, 0, NORTH);
+    direction orig_dir = game_get_piece_orientation(g2, 0, 0);
+    
+    game_shuffle_orientation(g2);
+    if (game_get_piece_orientation(g2, 0, 0) == orig_dir) {
+        game_shuffle_orientation(g2); 
+        if (game_get_piece_orientation(g2, 0, 0) == orig_dir) {
+            game_delete(g);
+            return false;
         }
     }
 
     game_delete(g);
-    return is_shuffled && is_different;
+    game_delete(g2);
+    return true;
 }
 
 bool test_game_set_piece_orientation() {
     game g = game_new_empty();
     if (!g) return false;
 
-    game_set_piece_orientation(g, 1, 2, EAST);
-    if (game_get_piece_orientation(g, 1, 2) != EAST) {
+    game_set_piece_shape(g, 2, 2, TEE);
+    game_set_piece_orientation(g, 2, 2, NORTH);
+    if (game_get_piece_orientation(g, 2, 2) != NORTH) {
         game_delete(g);
         return false;
     }
 
-    game_set_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, NORTH);
-    if (game_get_piece_orientation(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != NORTH) {
+    game_set_piece_orientation(g, 2, 2, SOUTH);
+    if (game_get_piece_orientation(g, 2, 2) != SOUTH) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_orientation(g, 2, 2, EAST);
+    if (game_get_piece_orientation(g, 2, 2) != EAST) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_orientation(g, 2, 2, WEST);
+    if (game_get_piece_orientation(g, 2, 2) != WEST) {
+        game_delete(g);
+        return false;
+    }
+
+    game_set_piece_orientation(g, 2, 2, NORTH);
+    game_set_piece_orientation(g, 2, 2, EAST);
+    game_set_piece_orientation(g, 2, 2, SOUTH);
+    if (game_get_piece_orientation(g, 2, 2) != SOUTH) {
         game_delete(g);
         return false;
     }
@@ -134,17 +147,59 @@ bool test_game_set_piece_shape() {
     game g = game_new_empty();
     if (!g) return false;
 
-    game_set_piece_shape(g, 1, 2, ENDPOINT);
-    if (game_get_piece_shape(g, 1, 2) != ENDPOINT) {
-        game_delete(g);
-        return false;
-    }
+    game_set_piece_shape(g, 1, 1, EMPTY);
+    game_set_piece_shape(g, 1, 2, SEGMENT);
+    game_set_piece_shape(g, 1, 3, CORNER);
+    game_set_piece_shape(g, 2, 1, TEE);
+    game_set_piece_shape(g, 2, 2, ENDPOINT);
 
-    game_set_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, CORNER);
-    if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != CORNER) {
+    if (game_get_piece_shape(g, 1, 1) != EMPTY) {
         game_delete(g);
         return false;
-    }
+        }
+    if (game_get_piece_shape(g, 1, 2) != SEGMENT) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, 1, 3) != CORNER) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, 2, 1) != TEE) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, 2, 2) != ENDPOINT) {
+        game_delete(g);
+        return false;
+        }
+
+    game_set_piece_shape(g, 0, 0, CORNER);
+    game_set_piece_shape(g, 0, DEFAULT_SIZE-1, CORNER);
+    game_set_piece_shape(g, DEFAULT_SIZE-1, 0, CORNER);
+    game_set_piece_shape(g, DEFAULT_SIZE-1, DEFAULT_SIZE-1, CORNER);
+    game_set_piece_shape(g, 2, 2, TEE);
+
+    if (game_get_piece_shape(g, 0, 0) != CORNER) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, 0, DEFAULT_SIZE-1) != CORNER) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, DEFAULT_SIZE-1, 0) != CORNER) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, DEFAULT_SIZE-1, DEFAULT_SIZE-1) != CORNER) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_piece_shape(g, 2, 2) != TEE) {
+        game_delete(g);
+        return false;
+        }
 
     game_delete(g);
     return true;
@@ -155,31 +210,56 @@ bool test_game_get_ajacent_square() {
     if (!g) return false;
 
     uint i_next, j_next;
-    if (!game_get_ajacent_square(g, 1, 2, NORTH, &i_next, &j_next) || i_next != 0 || j_next != 2) {
-        game_delete(g);
-        return false;
-    }
-    if (!game_get_ajacent_square(g, 1, 2, EAST, &i_next, &j_next) || i_next != 1 || j_next != 3) {
-        game_delete(g);
-        return false;
-    }
-    if (!game_get_ajacent_square(g, 1, 2, SOUTH, &i_next, &j_next) || i_next != 2 || j_next != 2) {
-        game_delete(g);
-        return false;
-    }
-    if (!game_get_ajacent_square(g, 1, 2, WEST, &i_next, &j_next) || i_next != 1 || j_next != 1) {
-        game_delete(g);
-        return false;
-    }
-
+    
     if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
         game_delete(g);
         return false;
-    }
+        }
+    if (game_get_ajacent_square(g, 0, 0, WEST, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_ajacent_square(g, 0, DEFAULT_SIZE - 1, NORTH, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_ajacent_square(g, 0, DEFAULT_SIZE - 1, EAST, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, 0, SOUTH, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+        }
+    if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, 0, WEST, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+        }
     if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, SOUTH, &i_next, &j_next)) {
         game_delete(g);
         return false;
-    }
+        }
+    if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, EAST, &i_next, &j_next)) {
+        game_delete(g);
+        return false;
+        }
+
+    if (!game_get_ajacent_square(g, 2, 2, NORTH, &i_next, &j_next) || i_next != 1 || j_next != 2) {
+        game_delete(g);
+        return false;
+        }
+    if (!game_get_ajacent_square(g, 2, 2, SOUTH, &i_next, &j_next) || i_next != 3 || j_next != 2) {
+        game_delete(g);
+        return false;
+        }
+    if (!game_get_ajacent_square(g, 2, 2, EAST, &i_next, &j_next) || i_next != 2 || j_next != 3) {
+        game_delete(g);
+        return false;
+        }
+    if (!game_get_ajacent_square(g, 2, 2, WEST, &i_next, &j_next) || i_next != 2 || j_next != 1) {
+        game_delete(g);
+        return false;
+        }
 
     game_delete(g);
     return true;
@@ -197,6 +277,7 @@ int main(int argc, char *argv[])
         usage(argc, argv);
 
     fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
+    
     bool ok = false;
 
     if (strcmp(argv[1], "dummy") == 0) {
