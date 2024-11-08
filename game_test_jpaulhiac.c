@@ -44,6 +44,8 @@ bool test_won(void){
             }
         }
     }
+    g = game_default();
+    if(game_won(g)) return false;
     game_delete(g);
     return true;
 }
@@ -86,6 +88,8 @@ bool test_is_well_paired(void){
         }
     }
     if(!game_is_well_paired(g)) return false;
+    g = game_default();
+    if(game_is_well_paired(g)) return false;
     game_delete(g);
     return true;
 }
@@ -102,6 +106,8 @@ bool test_is_connected(void){
         }
     }
     if(!game_is_connected(g)) return false;
+    g = game_default();
+    if(game_is_connected(g)) return false;
     game_delete(g);
     return true;
 }
