@@ -96,11 +96,10 @@ bool test_is_well_paired(void){
             }
         }
     }
-    game_set_piece_shape(g,0,0,ENDPOINT);
+    game_set_piece_shape(g,0,0,EMPTY);
     game_set_piece_shape(g,1,0,CORNER);
-    game_set_piece_orientation(g,0,0,EAST);
     game_set_piece_orientation(g,1,0,EAST);
-    if(!game_is_well_paired(g)) return false;
+    if(game_is_well_paired(g)) return false;
     g = game_default();
     if(game_is_well_paired(g)) return false;
     g = game_new_empty();
