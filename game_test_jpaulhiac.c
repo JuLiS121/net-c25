@@ -37,6 +37,13 @@ bool test_equal(void){
 bool test_won(void){
     game g = game_default_solution();
     if(!game_is_connected(g) || !game_is_well_paired(g) || !game_won(g)) return false;
+    for(int i=0; i<DEFAULT_SIZE; i++){
+        for(int j=0; j<DEFAULT_SIZE; j++){
+            for(direction d=0; d<NB_DIRS; d++){
+                if(game_check_edge(g,i,j,d) == MISMATCH) return false;
+            }
+        }
+    }
     game_delete(g);
     return true;
 }
