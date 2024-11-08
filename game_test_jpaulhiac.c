@@ -96,10 +96,19 @@ bool test_is_well_paired(void){
             }
         }
     }
-    game_set_piece_shape(g,0,0,EMPTY);
+    game_set_piece_shape(g,0,0,CORNER); //Création d'une boucle
     game_set_piece_shape(g,1,0,CORNER);
-    game_set_piece_orientation(g,1,0,EAST);
-    if(game_is_well_paired(g)) return false;
+    game_set_piece_shape(g,0,1,CORNER);
+    game_set_piece_shape(g,1,1,CORNER);
+    game_set_piece_shape(g,1,2,CORNER);
+    game_set_piece_orientation(g,0,0,EAST);
+    game_set_piece_orientation(g,1,0,NORTH);
+    game_set_piece_orientation(g,0,1,SOUTH);
+    game_set_piece_orientation(g,1,1,WEST);
+    game_set_piece_orientation(g,2,0,EAST);
+    game_set_piece_orientation(g,2,1,WEST);
+    game_set_piece_orientation(g,1,2,EAST);
+    if(!game_is_well_paired(g)) return false;
     g = game_default();
     if(game_is_well_paired(g)) return false;
     g = game_new_empty();
