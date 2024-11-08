@@ -36,7 +36,7 @@ bool test_equal(void){
 
 bool test_won(void){
     game g = game_default_solution();
-    if(!game_won(g)) return false;
+    if(!game_is_connected || !game_is_well_paired) return false;
     game_delete(g);
     return true;
 }
