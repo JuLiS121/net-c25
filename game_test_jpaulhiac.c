@@ -36,7 +36,8 @@ bool test_equal(void){
 
 bool test_won(void){
     game g = game_default_solution();
-    if(!game_is_connected(g) || !game_is_well_paired(g) || !game_won(g)) return false;
+    if(!game_won(g)) return false;
+    if(!game_is_connected(g) && !game_is_well_paired(g)) return false;
     for(int i=0; i<DEFAULT_SIZE; i++){
         for(int j=0; j<DEFAULT_SIZE; j++){
             for(direction d=0; d<NB_DIRS; d++){
@@ -44,8 +45,15 @@ bool test_won(void){
             }
         }
     }
+    game_set_piece_shape(g,0,0,ENDPOINT);
+    game_set_piece_shape(g,1,0,CORNER);
+    game_set_piece_orientation(g,0,0,EAST);
+    game_set_piece_orientation(g,1,0,EAST);
+    if(game_won(g)) return false;
     g = game_default();
     if(game_won(g)) return false;
+    g = game_new_empty();
+    if(!game_won(g)) return false;
     game_delete(g);
     return true;
 }
@@ -80,6 +88,7 @@ bool test_has_half_edge(void){
 
 bool test_is_well_paired(void){
     game g = game_default_solution();
+    if(!game_is_well_paired(g)) return false;
     for(int i=0; i<DEFAULT_SIZE; i++){
         for(int j=0; j<DEFAULT_SIZE; j++){
             for(direction d=0; d<NB_DIRS; d++){
@@ -87,15 +96,22 @@ bool test_is_well_paired(void){
             }
         }
     }
+    game_set_piece_shape(g,0,0,ENDPOINT);
+    game_set_piece_shape(g,1,0,CORNER);
+    game_set_piece_orientation(g,0,0,EAST);
+    game_set_piece_orientation(g,1,0,EAST);
     if(!game_is_well_paired(g)) return false;
     g = game_default();
     if(game_is_well_paired(g)) return false;
+    g = game_new_empty();
+    if(!game_is_well_paired(g)) return false;
     game_delete(g);
     return true;
 }
 
 bool test_is_connected(void){
     game g = game_default_solution();
+    if(!game_is_connected(g)) return false;
     for(int i=0; i<DEFAULT_SIZE; i++){
         for(int j=0; j<DEFAULT_SIZE; j++){
             if(game_get_piece_shape(g,i,j) != EMPTY){
@@ -105,9 +121,15 @@ bool test_is_connected(void){
             }
         }
     }
-    if(!game_is_connected(g)) return false;
+    game_set_piece_shape(g,0,0,ENDPOINT);
+    game_set_piece_shape(g,1,0,CORNER);
+    game_set_piece_orientation(g,0,0,EAST);
+    game_set_piece_orientation(g,1,0,EAST);
+    if(game_is_connected(g)) return false;
     g = game_default();
     if(game_is_connected(g)) return false;
+    g = game_new_empty();
+    if(!game_is_connected(g)) return false;
     game_delete(g);
     return true;
 }
