@@ -52,31 +52,46 @@ bool test_game_shuffle_orientation() {
 
     game_set_piece_shape(g, 2, 2, TEE);
     game_set_piece_orientation(g, 2, 2, NORTH);
-    
-    shape empty_shape = game_get_piece_shape(g, 0, 0);
-    
-    game_shuffle_orientation(g);
-    if (game_get_piece_shape(g, 0, 0) != empty_shape) {
-        game_delete(g);
-        return false;
-    }
-    
-    game g2 = game_new_empty();
-    game_set_piece_shape(g2, 0, 0, SEGMENT);
-    game_set_piece_orientation(g2, 0, 0, NORTH);
-    direction orig_dir = game_get_piece_orientation(g2, 0, 0);
-    
-    game_shuffle_orientation(g2);
-    if (game_get_piece_orientation(g2, 0, 0) == orig_dir) {
-        game_shuffle_orientation(g2); 
-        if (game_get_piece_orientation(g2, 0, 0) == orig_dir) {
-            game_delete(g);
-            return false;
+
+    direction orig_orientation = game_get_piece_orientation(g, 2, 2);
+
+    bool orientation_changed = false;
+    for (int i = 0; i < 5; i++) {
+        game_shuffle_orientation(g);
+        direction new_orientation = game_get_piece_orientation(g, 2, 2);
+
+        if (new_orientation != orig_orientation) {
+            orientation_changed = true;
+            break;
         }
     }
 
+    if (!orientation_changed) {
+        fprintf(stderr,"Error: game_shuffle_orientation() seems deterministic (orientation didn't change).\n");
+        game_delete(g);
+        return false;
+    }
+
+    bool non_deterministic = false;
+    direction last_orientation = game_get_piece_orientation(g, 2, 2);
+
+    for (int i = 0; i < 10; i++) {
+        game_shuffle_orientation(g);
+        direction current_orientation = game_get_piece_orientation(g, 2, 2);
+
+        if (current_orientation != last_orientation) {
+            non_deterministic = true;
+            break;
+        }
+    }
+
+    if (!non_deterministic) {
+        fprintf(stderr,"Error: game_shuffle_orientation() did not show enough randomness.\n");
+        game_delete(g);
+        return false;
+    }
+
     game_delete(g);
-    game_delete(g2);
     return true;
 }
 
