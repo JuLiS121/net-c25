@@ -47,8 +47,8 @@ add_test(test_jpaulhiac_check_edge ./game_test_jpaulhiac check_edge)
 
 target_link_libraries(game_text PRIVATE game)
 
-target_link_libraries(game_test_yomounier libgame.a)
-target_link_libraries(game_test_jpaulhiac libgame.a)
-target_link_libraries(game_test_jselmani libgame.a)
+target_link_libraries(game_test_yomounier game)
+target_link_libraries(game_test_jpaulhiac game)
+target_link_libraries(game_test_jselmani game)
 
 add_library(game game.c game_aux.c)
