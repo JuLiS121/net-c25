@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include "game.h"
 #include "game_aux.h"
+#include "game_struct.h"
 
 shape new_shape = NULL;
 direction new_dir = NULL; 
