@@ -43,7 +43,3 @@ bool 	game_is_connected (cgame g){
     return true;
 }
 
-int main(){
-
-    return EXIT_SUCCESS;
-}
