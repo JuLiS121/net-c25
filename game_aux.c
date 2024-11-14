@@ -4,10 +4,6 @@
 #include "game_aux.h"
 #include "game_struct.h"
 
-shape new_shape = NULL;
-direction new_dir = NULL; 
-game g = NULL;
-uint i = 0, j = 0;
 
 
 void 	game_print (cgame g){
@@ -35,7 +31,7 @@ bool 	game_has_half_edge (cgame g, uint i, uint j, direction d){
 }
 
 edge_status 	game_check_edge (cgame g, uint i, uint j, direction d){
-    return NULL;
+    return NOEDGE;
 }
  
 bool 	game_is_well_paired (cgame g){

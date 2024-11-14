@@ -4,10 +4,6 @@
 #include "game_aux.h"
 #include "game_struct.h"
 
-shape new_shape = NULL;
-direction new_dir = NULL; 
-game g = NULL;
-uint i = 0, j = 0;
 
 
 game 	game_new_empty (void){
@@ -45,12 +41,12 @@ void 	game_set_piece_orientation (game g, uint i, uint j, direction o){
 
  
 shape 	game_get_piece_shape (cgame g, uint i, uint j){
-    return NULL;
+    return EMPTY;
 }
 
  
 direction 	game_get_piece_orientation (cgame g, uint i, uint j){
-    return NULL;
+    return NORTH;
 }
 
  
