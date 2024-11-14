@@ -69,7 +69,4 @@ void 	game_shuffle_orientation (game g){
 }
 
 
-int main(){
 
-    return EXIT_SUCCESS;
-}
