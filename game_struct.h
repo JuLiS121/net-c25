@@ -3,8 +3,15 @@
 
 #include "game.h"
 
-typedef struct game_s *game;
-typedef const struct game_s *cgame;
+#include "game.h"
 
+typedef struct piece_t {
+    shape shape;
+    direction direction;
+} piece;
+
+struct game_s_t {
+    piece **tab; 
+};
 
 #endif /*__GAME_STRUCT_H__*/
