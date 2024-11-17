@@ -7,12 +7,44 @@
 
 
 game 	game_new_empty (void){
-    return NULL;
+    game g;
+    piece tile;
+    tile.shape = EMPTY;
+    tile.direction = NORTH; // Initialisation des pièces de game (ici EMPTY et NORTH car game_new_empty)
+    struct game_s_t *state = malloc(sizeof(struct game_s_t));
+    state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D
+    }
+
+    for(uint i=0; i<DEFAULT_SIZE; i++){
+        for(uint j=0; j<DEFAULT_SIZE; j++){
+            state->tab[i][j] = tile ; // Attribution de la direction et la forme de chaque piece dans le tableau
+        }
+    }
+    // Comment passer de state->tab à g?
+    return g;
 }
 
  
 game 	game_new (shape *shapes, direction *orientations){
-    return NULL;
+    game g;
+    piece tile;
+    tile.shape = *shapes;
+    tile.direction = *orientations; // Initialisation des pièces de game d'après les arguments fournis
+    struct game_s_t *state = malloc(sizeof(struct game_s_t));
+    state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+        state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D
+    }
+
+    for(uint i=0; i<DEFAULT_SIZE; i++){
+        for(uint j=0; j<DEFAULT_SIZE; j++){
+            state->tab[i][j] = tile ; // Attribution de la direction et la forme de chaque piece dans le tableau
+        }
+    }
+    // Comment passer de state->tab à g?
+    return g;
 }
 
 game 	game_copy (cgame g){
