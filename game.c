@@ -1,147 +1,125 @@
+#include "game.h"
+
 #include <stdio.h>
 #include <stdlib.h>
-#include "game.h"
+
 #include "game_aux.h"
 #include "game_struct.h"
 
+game game_new_empty(void) {
+  game g;
+  piece tile;
+  tile.shape = EMPTY;
+  tile.direction = NORTH;  // Initialisation des pièces de game (ici EMPTY et
+                           // NORTH car game_new_empty)
+  struct game_s *state = malloc(sizeof(struct game_s));
+  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    state->tab[i] = malloc(
+        DEFAULT_SIZE * sizeof(piece));  // Allocation mémoire du tableau en 2D
+  }
 
-
-game 	game_new_empty (void){
-    game g;
-    piece tile;
-    tile.shape = EMPTY;
-    tile.direction = NORTH; // Initialisation des pièces de game (ici EMPTY et NORTH car game_new_empty)
-    struct game_s *state = malloc(sizeof(struct game_s));
-    state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      state->tab[i][j] = tile;  // Attribution de la direction et la forme de
+                                // chaque piece dans le tableau
     }
-
-    for(uint i=0; i<DEFAULT_SIZE; i++){
-        for(uint j=0; j<DEFAULT_SIZE; j++){
-            state->tab[i][j] = tile ; // Attribution de la direction et la forme de chaque piece dans le tableau
-        }
-    }
-    // Comment passer de state->tab à g?
-    return g;
+  }
+  // Comment passer de state->tab à g?
+  return g;
 }
 
- 
-game 	game_new (shape *shapes, direction *orientations){
-    game g;
-    piece tile;
-    tile.shape = *shapes;
-    tile.direction = *orientations; // Initialisation des pièces de game d'après les arguments fournis
-    struct game_s *state = malloc(sizeof(struct game_s));
-    state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-        state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D
-    }
+game game_new(shape *shapes, direction *orientations) {
+  game g;
+  piece tile;
+  tile.shape = *shapes;
+  tile.direction = *orientations;  // Initialisation des pièces de game d'après
+                                   // les arguments fournis
+  struct game_s *state = malloc(sizeof(struct game_s));
+  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    state->tab[i] = malloc(
+        DEFAULT_SIZE * sizeof(piece));  // Allocation mémoire du tableau en 2D
+  }
 
-    for(uint i=0; i<DEFAULT_SIZE; i++){
-        for(uint j=0; j<DEFAULT_SIZE; j++){
-            state->tab[i][j] = tile ; // Attribution de la direction et la forme de chaque piece dans le tableau
-        }
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      state->tab[i][j] = tile;  // Attribution de la direction et la forme de
+                                // chaque piece dans le tableau
     }
-    // Comment passer de state->tab à g?
-    return g;
+  }
+  // Comment passer de state->tab à g?
+  return g;
 }
 
-game 	game_copy (cgame g){    //Comment recup la taille de g ? ajouter une variable size dans game ?
-    /*shape *s ;
-    direction *d;
+game game_copy(cgame g) {  // Comment recup la taille de g ? ajouter une
+                           // variable size dans game ?
+  /*shape *s ;
+  direction *d;
+  int i = 0;
+  while (g->tab[i] != NULL) {}*/
+  return NULL;
+}
+
+bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
+  if (g1 == NULL || g2 == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  if (!ignore_orientation) {
     int i = 0;
-    while (g->tab[i] != NULL) {}*/
-    return NULL;
-}
-
- 
-bool 	game_equal (cgame g1, cgame g2, bool ignore_orientation){
-    if (g1 == NULL || g2 == NULL) {
-        exit(EXIT_FAILURE);
-    }
-    if (!ignore_orientation) {
-        int i = 0;
-        while (g1->tab != NULL) {
-            int j = 0;
-            while (g1->tab != NULL) {
-                if (g1->tab[i][j].shape != g2->tab[i][j].shape || g1->tab[i][j].direction != g2->tab[i][j].direction) {
-                    return false;
-                }
-                j++;
-            }
-            i++;
+    while (g1->tab != NULL) {
+      int j = 0;
+      while (g1->tab != NULL) {
+        if (g1->tab[i][j].shape != g2->tab[i][j].shape ||
+            g1->tab[i][j].direction != g2->tab[i][j].direction) {
+          return false;
         }
+        j++;
+      }
+      i++;
     }
-    else {
-        int i = 0;
-        while (g1->tab != NULL) {
-            int j = 0;
-            while (g1->tab != NULL) {
-                if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
-                    return false;
-                }
-                j++;
-            }
-            i++;
-        }
-    }
-    return true;
-}
-
- 
-void 	game_delete (game g){
-    if (g ==NULL) {
-        exit(EXIT_FAILURE);
-    }
+  } else {
     int i = 0;
-        while (g->tab != NULL) {
-            int j = 0;
-            while (g->tab != NULL) {
-                j++;
-            }
-            i++;
+    while (g1->tab != NULL) {
+      int j = 0;
+      while (g1->tab != NULL) {
+        if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
+          return false;
         }
+        j++;
+      }
+      i++;
+    }
+  }
+  return true;
 }
 
- 
-void 	game_set_piece_shape (game g, uint i, uint j, shape s){
-
+void game_delete(game g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  int i = 0;
+  while (g->tab != NULL) {
+    int j = 0;
+    while (g->tab != NULL) {
+      j++;
+    }
+    i++;
+  }
 }
 
- 
-void 	game_set_piece_orientation (game g, uint i, uint j, direction o){
+void game_set_piece_shape(game g, uint i, uint j, shape s) {}
 
-}
+void game_set_piece_orientation(game g, uint i, uint j, direction o) {}
 
- 
-shape 	game_get_piece_shape (cgame g, uint i, uint j){
-    return EMPTY;
-}
+shape game_get_piece_shape(cgame g, uint i, uint j) { return EMPTY; }
 
- 
-direction 	game_get_piece_orientation (cgame g, uint i, uint j){
-    return NORTH;
-}
+direction game_get_piece_orientation(cgame g, uint i, uint j) { return NORTH; }
 
- 
-void 	game_play_move (game g, uint i, uint j, int nb_quarter_turns){
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {}
 
-}
+bool game_won(cgame g) { return true; }
 
- 
-bool 	game_won (cgame g){
-    return true;
-}
+void game_reset_orientation(game g) {}
 
- 
-void 	game_reset_orientation (game g){
-
-}
-
-void 	game_shuffle_orientation (game g){
-
-}
-
-
-
+void game_shuffle_orientation(game g) {}
