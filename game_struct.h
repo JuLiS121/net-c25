@@ -1,16 +1,20 @@
 #ifndef __GAME_STRUCT_H__
 #define __GAME_STRUCT_H__
 
-
 #include "game.h"
 
+/*structure contenent la forme et l'orientation d'une piece*/
 typedef struct piece_t {
-    shape shape;
-    direction direction;
+  shape shape;
+  direction direction;
 } piece;
 
+/*structure contenent la grille de jeu et ses dimention*/
 struct game_s {
-    piece **tab; 
+  piece **tab;  // Tableau contenent chaque ligne de la grille de jeu sous forme
+                // de tableau
+  int hauteur;  // Hauteur de la grille
+  int largeur;  // Largeur de la grille
 };
 
 #endif /*__GAME_STRUCT_H__*/
