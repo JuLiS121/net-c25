@@ -65,11 +65,14 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   if (g1 == NULL || g2 == NULL) {
     exit(EXIT_FAILURE);
   }
+  if (g1->largeur != g2->largeur || g1->hauteur != g2->hauteur) {
+    return false;
+  }
   if (!ignore_orientation) {
     int i = 0;
-    while (g1->tab != NULL) {
+    while (i < g1->hauteur) {
       int j = 0;
-      while (g1->tab != NULL) {
+      while (j < g1->largeur) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape ||
             g1->tab[i][j].direction != g2->tab[i][j].direction) {
           return false;
@@ -80,9 +83,9 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     }
   } else {
     int i = 0;
-    while (g1->tab != NULL) {
+    while (i < g1->hauteur) {
       int j = 0;
-      while (g1->tab != NULL) {
+      while (j < g1->largeur) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
           return false;
         }
