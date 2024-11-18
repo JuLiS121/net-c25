@@ -49,8 +49,7 @@ game game_new(shape *shapes, direction *orientations) {
                                 // chaque piece dans le tableau
     }
   }
-  // Comment passer de state->tab à g?
-  return g;
+  return state;
 }
 
 game game_copy(cgame g) {  // Comment recup la taille de g ? ajouter une
@@ -109,13 +108,33 @@ void game_delete(game g) {
   }
 }
 
-void game_set_piece_shape(game g, uint i, uint j, shape s) {}
+void game_set_piece_shape(game g, uint i, uint j, shape s) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  g->tab[i][j].shape = s;
+}
 
-void game_set_piece_orientation(game g, uint i, uint j, direction o) {}
+void game_set_piece_orientation(game g, uint i, uint j, direction o) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  g->tab[i][j].direction = o;
+}
 
-shape game_get_piece_shape(cgame g, uint i, uint j) { return EMPTY; }
+shape game_get_piece_shape(cgame g, uint i, uint j) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  return g->tab[i][j].shape;
+}
 
-direction game_get_piece_orientation(cgame g, uint i, uint j) { return NORTH; }
+direction game_get_piece_orientation(cgame g, uint i, uint j) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  return g->tab[i][j].direction;
+}
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {}
 
