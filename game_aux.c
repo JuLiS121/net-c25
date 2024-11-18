@@ -13,7 +13,7 @@ void 	game_print (cgame g){
  
 game 	game_default (void){
     game g;
-    struct game_s_t *state = malloc(sizeof(struct game_s_t));
+    struct game_s *state = malloc(sizeof(struct game_s));
     state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
     for(uint i = 0; i < DEFAULT_SIZE; i++){
         state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D

@@ -1,7 +1,6 @@
 #ifndef __GAME_STRUCT_H__
 #define __GAME_STRUCT_H__
 
-#include "game.h"
 
 #include "game.h"
 
@@ -10,7 +9,7 @@ typedef struct piece_t {
     direction direction;
 } piece;
 
-struct game_s_t {
+struct game_s {
     piece **tab; 
 };
 

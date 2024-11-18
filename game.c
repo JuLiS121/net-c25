@@ -11,7 +11,7 @@ game 	game_new_empty (void){
     piece tile;
     tile.shape = EMPTY;
     tile.direction = NORTH; // Initialisation des pièces de game (ici EMPTY et NORTH car game_new_empty)
-    struct game_s_t *state = malloc(sizeof(struct game_s_t));
+    struct game_s *state = malloc(sizeof(struct game_s));
     state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D
@@ -32,7 +32,7 @@ game 	game_new (shape *shapes, direction *orientations){
     piece tile;
     tile.shape = *shapes;
     tile.direction = *orientations; // Initialisation des pièces de game d'après les arguments fournis
-    struct game_s_t *state = malloc(sizeof(struct game_s_t));
+    struct game_s *state = malloc(sizeof(struct game_s));
     state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
         state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece)); // Allocation mémoire du tableau en 2D
@@ -60,23 +60,48 @@ bool 	game_equal (cgame g1, cgame g2, bool ignore_orientation){
     if (g1 == NULL || g2 == NULL) {
         exit(EXIT_FAILURE);
     }
-    int i = 0;
-    while (g1->tab != NULL) {
-        int j = 0;
+    if (!ignore_orientation) {
+        int i = 0;
         while (g1->tab != NULL) {
-            if (g1->tab[i][j].shape != g2->tab[i][j].shape || g1->tab[i][j].direction != g2->tab[i][j].direction) {
-                return false;
+            int j = 0;
+            while (g1->tab != NULL) {
+                if (g1->tab[i][j].shape != g2->tab[i][j].shape || g1->tab[i][j].direction != g2->tab[i][j].direction) {
+                    return false;
+                }
+                j++;
             }
-            j++;
+            i++;
         }
-        i++;
+    }
+    else {
+        int i = 0;
+        while (g1->tab != NULL) {
+            int j = 0;
+            while (g1->tab != NULL) {
+                if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
+                    return false;
+                }
+                j++;
+            }
+            i++;
+        }
     }
     return true;
 }
 
  
 void 	game_delete (game g){
-
+    if (g ==NULL) {
+        exit(EXIT_FAILURE);
+    }
+    int i = 0;
+        while (g->tab != NULL) {
+            int j = 0;
+            while (g->tab != NULL) {
+                j++;
+            }
+            i++;
+        }
 }
 
  
