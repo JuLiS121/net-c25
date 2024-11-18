@@ -9,7 +9,6 @@
 void game_print(cgame g) {}
 
 game game_default(void) {
-  game g;
   struct game_s *state = malloc(sizeof(struct game_s));
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -69,7 +68,7 @@ game game_default(void) {
   state->tab[4][4].shape =
       ENDPOINT;  // Attribution de chaque direction et forme pour chaque case
   // Comment passer de state->tab à g?
-  return g;
+  return state;
 }
 
 game game_default_solution(void) { return NULL; }
