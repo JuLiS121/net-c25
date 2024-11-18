@@ -8,10 +8,10 @@
 
 game game_new_empty(void) {
   game g;
-  piece tile;
-  tile.shape = EMPTY;
-  tile.direction = NORTH;  // Initialisation des pièces de game (ici EMPTY et
-                           // NORTH car game_new_empty)
+  piece default_piece;
+  default_piece.shape = EMPTY;
+  default_piece.direction = NORTH;  // Initialisation des pièces de game (ici
+                                    // EMPTY et NORTH car game_new_empty)
   struct game_s *state = malloc(sizeof(struct game_s));
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -21,8 +21,9 @@ game game_new_empty(void) {
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      state->tab[i][j] = tile;  // Attribution de la direction et la forme de
-                                // chaque piece dans le tableau
+      state->tab[i][j] =
+          default_piece;  // Attribution de la direction et la forme de
+                          // chaque piece dans le tableau
     }
   }
   // Comment passer de state->tab à g?
