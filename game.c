@@ -47,12 +47,30 @@ game 	game_new (shape *shapes, direction *orientations){
     return g;
 }
 
-game 	game_copy (cgame g){
+game 	game_copy (cgame g){    //Comment recup la taille de g ? ajouter une variable size dans game ?
+    /*shape *s ;
+    direction *d;
+    int i = 0;
+    while (g->tab[i] != NULL) {}*/
     return NULL;
 }
 
  
 bool 	game_equal (cgame g1, cgame g2, bool ignore_orientation){
+    if (g1 == NULL || g2 == NULL) {
+        exit(EXIT_FAILURE);
+    }
+    int i = 0;
+    while (g1->tab != NULL) {
+        int j = 0;
+        while (g1->tab != NULL) {
+            if (g1->tab[i][j].shape != g2->tab[i][j].shape || g1->tab[i][j].direction != g2->tab[i][j].direction) {
+                return false;
+            }
+            j++;
+        }
+        i++;
+    }
     return true;
 }
 
