@@ -100,13 +100,12 @@ void game_delete(game g) {
     exit(EXIT_FAILURE);
   }
   int i = 0;
-  while (g->tab != NULL) {
-    int j = 0;
-    while (g->tab != NULL) {
-      j++;
-    }
+  while (i < g->hauteur) {
+    free(g->tab[i]);
     i++;
   }
+  free(g->tab);
+  free(g);
 }
 
 void game_set_piece_shape(game g, uint i, uint j, shape s) {}
