@@ -2,11 +2,20 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #include "game.h"
 #include "game_struct.h"
 
-void game_print(cgame g) {}
+void game_print(cgame g) {
+  if(!g) exit(EXIT_FAILURE);
+  for (uint i = 0; i < g->hauteur; i++) {
+    for (uint j = 0; j < g->largeur; j++) {
+      printf(" %c ", g->tab[i][j].shape);
+    }
+    printf("\n");
+  }
+}
 
 game game_default(void) {
   struct game_s *state = malloc(sizeof(struct game_s));
@@ -74,7 +83,7 @@ game game_default(void) {
 game game_default_solution(void) { return NULL; }
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
-  if(!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0) return false;
+  if(!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0) exit(EXIT_FAILURE);
     if (d == NORTH) {
         *pi_next = i - 1;
         *pj_next = j;
@@ -94,7 +103,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next
 
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if(!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0) return false;
+  if(!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0) exit(EXIT_FAILURE);
     shape piece_shape = game_get_piece_shape(g, i, j);
     direction piece_dir = game_get_piece_orientation(g, i, j);
 
