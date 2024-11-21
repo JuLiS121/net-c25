@@ -73,12 +73,46 @@ game game_default(void) {
 
 game game_default_solution(void) { return NULL; }
 
-bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
-                             uint *pi_next, uint *pj_next) {
-  return true;
+bool game_get_ajacent_square(cgame g, uint i, uint j, direction d, uint *pi_next, uint *pj_next) {
+  if(!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0) return false;
+    if (d == NORTH) {
+        *pi_next = i - 1;
+        *pj_next = j;
+    } else if (d == SOUTH) {
+        *pi_next = i + 1;
+        *pj_next = j;
+    } else if (d == EAST) {
+        *pi_next = i;
+        *pj_next = j + 1;
+    } else if (d == WEST) {
+        *pi_next = i;
+        *pj_next = j - 1;
+    }
+    return (*pi_next < DEFAULT_SIZE && *pj_next < DEFAULT_SIZE && 
+            *pi_next >= 0 && *pj_next >= 0);
 }
 
-bool game_has_half_edge(cgame g, uint i, uint j, direction d) { return true; }
+
+bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
+  if(!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0) return false;
+    shape piece_shape = game_get_piece_shape(g, i, j);
+    direction piece_dir = game_get_piece_orientation(g, i, j);
+
+    if (piece_shape == EMPTY) {
+        return false;
+    } else if (piece_shape == ENDPOINT) {
+        return d == piece_dir;
+    } else if (piece_shape == SEGMENT) {
+        return (d == piece_dir || d == (piece_dir + 2) % 4);
+    } else if (piece_shape == CORNER) {
+        return (d == piece_dir || d == (piece_dir + 3) % 4);
+    } else if (piece_shape == TEE) {
+        return (d == piece_dir || d == (piece_dir + 1) % 4 || d == (piece_dir + 3) % 4);
+    }
+    
+    return false;
+}
+
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   return NOEDGE;
