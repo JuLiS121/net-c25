@@ -7,7 +7,6 @@
 #include "game_struct.h"
 
 game game_new_empty(void) {
-  game g;
   piece default_piece;
   default_piece.shape = EMPTY;
   default_piece.direction = NORTH;  // Initialisation des pièces de game (ici
@@ -26,16 +25,12 @@ game game_new_empty(void) {
                           // chaque piece dans le tableau
     }
   }
-  // Comment passer de state->tab à g?
-  return g;
+  return state;
 }
 
 game game_new(shape *shapes, direction *orientations) {
-  game g;
-  piece tile;
-  tile.shape = *shapes;
-  tile.direction = *orientations;  // Initialisation des pièces de game d'après
-                                   // les arguments fournis
+  piece default_piece;
+  uint array;
   struct game_s *state = malloc(sizeof(struct game_s));
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -45,8 +40,11 @@ game game_new(shape *shapes, direction *orientations) {
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      state->tab[i][j] = tile;  // Attribution de la direction et la forme de
-                                // chaque piece dans le tableau
+      default_piece.direction = orientations[array];
+      default_piece.shape = shapes[array];
+      state->tab[i][j] =
+          default_piece;  // Attribution de la direction et la forme de
+                          // chaque piece dans le tableau
     }
   }
   return state;
