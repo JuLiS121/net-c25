@@ -148,7 +148,34 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   return g->tab[i][j].direction;
 }
 
-void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {}
+void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  if (nb_quarter_turns >
+      0) {  // Test pour savoir si nb_quarter_turns est positif ou négatif
+    for (int k = 0; k < nb_quarter_turns;
+         k++) {  // Boucle pour faire le nombre de quart de tour nécessaire
+      if (g->tab[i][j].direction ==
+          WEST)  // Gestion de "WEST" car dernière direction de "direction" et
+                 // "NORTH" est la première
+        g->tab[i][j].direction = NORTH;
+      else
+        g->tab[i][j].direction = g->tab[i][j].direction++;
+    }
+  } else {
+    for (int k = 0; k > nb_quarter_turns;
+         k--) {  // Boucle pour faire le nombre de quart de tour nécessaire dans
+                 // le sens inverse
+      if (g->tab[i][j].direction ==
+          NORTH)  // Gestion de "NORTH" car première direction de "direction" et
+                  // "WEST" est la dernière
+        g->tab[i][j].direction = WEST;
+      else
+        g->tab[i][j].direction = g->tab[i][j].direction--;
+    }
+  }
+}
 
 bool game_won(cgame g) { return true; }
 
