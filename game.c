@@ -30,7 +30,7 @@ game game_new_empty(void) {
 
 game game_new(shape *shapes, direction *orientations) {
   piece default_piece;
-  uint array;
+  uint index = 0;
   struct game_s *state = malloc(sizeof(struct game_s));
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -40,8 +40,15 @@ game game_new(shape *shapes, direction *orientations) {
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      default_piece.direction = orientations[array];
-      default_piece.shape = shapes[array];
+      index = i * DEFAULT_SIZE + j;
+      if (orientations == NULL)
+        default_piece.direction = NORTH;
+      else
+        default_piece.direction = orientations[index];
+      if (shapes == NULL)
+        default_piece.shape = EMPTY;
+      else
+        default_piece.shape = shapes[index];
       state->tab[i][j] =
           default_piece;  // Attribution de la direction et la forme de
                           // chaque piece dans le tableau
@@ -152,28 +159,32 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  if (nb_quarter_turns >
-      0) {  // Test pour savoir si nb_quarter_turns est positif ou négatif
-    for (int k = 0; k < nb_quarter_turns;
-         k++) {  // Boucle pour faire le nombre de quart de tour nécessaire
-      if (g->tab[i][j].direction ==
-          WEST)  // Gestion de "WEST" car dernière direction de "direction" et
-                 // "NORTH" est la première
-        g->tab[i][j].direction = NORTH;
-      else
-        g->tab[i][j].direction = g->tab[i][j].direction++;
+  direction new_dir = g->tab[i][j].direction;
+  if (nb_quarter_turns > 0) {
+    for (int k = 0; k < nb_quarter_turns; k++) {
+      if (new_dir == NORTH)
+        new_dir = EAST;
+      else if (new_dir == EAST)
+        new_dir = SOUTH;
+      else if (new_dir == SOUTH)
+        new_dir = WEST;
+      else if (new_dir == WEST)
+        new_dir = NORTH;
     }
-  } else {
-    for (int k = 0; k > nb_quarter_turns;
-         k--) {  // Boucle pour faire le nombre de quart de tour nécessaire dans
-                 // le sens inverse
-      if (g->tab[i][j].direction ==
-          NORTH)  // Gestion de "NORTH" car première direction de "direction" et
-                  // "WEST" est la dernière
-        g->tab[i][j].direction = WEST;
-      else
-        g->tab[i][j].direction = g->tab[i][j].direction--;
+    g->tab[i][j].direction = new_dir;
+  } else if (nb_quarter_turns < 0) {
+    nb_quarter_turns = nb_quarter_turns * (-1);
+    for (int k = 0; k < nb_quarter_turns; k++) {
+      if (new_dir == NORTH)
+        new_dir = WEST;
+      else if (new_dir == EAST)
+        new_dir = NORTH;
+      else if (new_dir == SOUTH)
+        new_dir = EAST;
+      else if (new_dir == WEST)
+        new_dir = SOUTH;
     }
+    g->tab[i][j].direction = new_dir;
   }
 }
 
