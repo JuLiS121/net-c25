@@ -121,7 +121,7 @@ bool test_is_connected(void) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         for (direction d = 0; d < NB_DIRS; d++) {
-          if (game_check_edge(g, i, j, d) == EMPTY &&
+          if (game_check_edge(g, i, j, d) == NOEDGE &&
               game_has_half_edge(g, i, j, d))
             return false;
         }
@@ -149,7 +149,7 @@ bool test_check_edge(void) {
       for (direction d = 0; d < NB_DIRS; d++) {
         if (game_has_half_edge(g, i, j, d) &&
             game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
-          if (game_check_edge(g, i, j, d) == EMPTY) return false;
+          if (game_check_edge(g, i, j, d) == NOEDGE) return false;
         } else if (game_has_half_edge(g, i, j, d) &&
                    !game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
           if (game_check_edge(g, i, j, d) != MISMATCH) return false;
@@ -158,7 +158,7 @@ bool test_check_edge(void) {
           if (game_check_edge(g, i, j, d) == MATCH) return false;
         } else if (!game_has_half_edge(g, i, j, d) &&
                    !game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
-          if (game_check_edge(g, i, j, d) != EMPTY) return false;
+          if (game_check_edge(g, i, j, d) != NOEDGE) return false;
         }
       }
     }
