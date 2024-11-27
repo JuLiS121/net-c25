@@ -119,7 +119,7 @@ void game_delete(game g) {
     exit(EXIT_FAILURE);
   }
   int i = 0;
-  while (i < g->hauteur) {
+  while (i < DEFAULT_SIZE) {
     free(g->tab[i]);
     i++;
   }
@@ -188,8 +188,26 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   }
 }
 
-bool game_won(cgame g) { return true; }
+bool game_won(cgame g) {
+  if (!g) exit(EXIT_FAILURE);
+  return game_is_connected(g) && game_is_well_paired(g);
+}
 
-void game_reset_orientation(game g) {}
+void game_reset_orientation(game g) {
+  if (!g || g->tab == NULL) exit(EXIT_FAILURE);
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      g->tab[i][j].direction = NORTH;
+    }
+  }
+}
 
-void game_shuffle_orientation(game g) {}
+void game_shuffle_orientation(game g) {
+  if (!g) exit(EXIT_FAILURE);
+  for (int i = 0; i < DEFAULT_SIZE; i++) {
+    for (int j = 0; j < DEFAULT_SIZE; j++) {
+      int rand_dir = rand() % 4;
+      g->tab[i][j].direction = rand_dir;
+    }
+  }
+}

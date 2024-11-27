@@ -300,7 +300,7 @@ void usage(int argc, char *argv[]) {
 int main(int argc, char *argv[]) {
   if (argc == 1) usage(argc, argv);
 
-  fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
+  // fprintf(stderr, "=> Start test \"%s\"\n", argv[1]);
 
   bool ok = false;
 

@@ -143,7 +143,7 @@ game game_default_solution(void) {
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
-  if (!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0)
+  if (!g || i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0)
     exit(EXIT_FAILURE);
   if (d == NORTH) {
     *pi_next = i - 1;
@@ -163,7 +163,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if (!g || i > g->hauteur || j > g->largeur || i < 0 || j < 0)
+  if (!g || i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0)
     exit(EXIT_FAILURE);
   shape piece_shape = game_get_piece_shape(g, i, j);
   direction piece_dir = game_get_piece_orientation(g, i, j);
@@ -185,7 +185,28 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  return NOEDGE;
+  uint i_next, j_next;
+
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+    return NOEDGE;
+  }
+
+  shape current_shape = game_get_piece_shape(g, i, j);
+  direction current_orientation = game_get_piece_orientation(g, i, j);
+
+  shape adjacent_shape = game_get_piece_shape(g, i_next, j_next);
+  direction adjacent_orientation =
+      game_get_piece_orientation(g, i_next, j_next);
+
+  if (current_shape == EMPTY || adjacent_shape == EMPTY) {
+    return NOEDGE;
+  }
+
+  if (current_orientation == adjacent_orientation) {
+    return MATCH;
+  } else {
+    return MISMATCH;
+  }
 }
 
 bool game_is_well_paired(cgame g) {
