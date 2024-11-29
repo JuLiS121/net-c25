@@ -213,15 +213,33 @@ bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  for (uint i = 0; i < g->largeur; i++) {
-    for (uint j = 0; j < g->largeur;
-         j++) {  // Double boucle pour parcourir le jeu
-      if (game_check_edge(g, i, j, g->tab[i][j].direction) == MISMATCH)
-        return false;  // Regarde si il y a un "MISMATCH", si il y en a un
-                       // renvoie false
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      for (direction d = NORTH; d < NB_DIRS; d++) {
+        if (game_check_edge(g, i, j, d) == MISMATCH) return false;
+      }
     }
   }
   return true;
 }
 
-bool game_is_connected(cgame g) { return true; }
+bool game_is_connected(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  uint next_i, next_j;
+  int count = 0;
+  if (!game_is_well_paired(g)) return false;
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      for (direction d = NORTH; d < NB_DIRS; d++) {
+        if (!game_get_ajacent_square(g, i, j, d, &next_i, &next_j) ||
+            game_check_edge(g, i, j, d) == NOEDGE)
+          count++;
+        if (count == 4) return false;
+      }
+      count = 0;
+    }
+  }
+  return true;
+}
