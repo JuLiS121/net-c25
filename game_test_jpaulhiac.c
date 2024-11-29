@@ -35,12 +35,21 @@ bool test_equal(void) {
 
 bool test_won(void) {
   game g = game_default_solution();
-  if (!game_won(g)) return false;
-  if (!game_is_connected(g) && !game_is_well_paired(g)) return false;
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  if (!game_is_connected(g) && !game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       for (direction d = 0; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) return false;
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
+          game_delete(g);
+          return false;
+        }
       }
     }
   }
@@ -48,11 +57,20 @@ bool test_won(void) {
   game_set_piece_shape(g, 1, 0, CORNER);
   game_set_piece_orientation(g, 0, 0, EAST);
   game_set_piece_orientation(g, 1, 0, EAST);
-  if (game_won(g)) return false;
+  if (game_won(g)) {
+    game_delete(g);
+    return false;
+  }
   g = game_default();
-  if (game_won(g)) return false;
+  if (game_won(g)) {
+    game_delete(g);
+    return false;
+  }
   g = game_new_empty();
-  if (!game_won(g)) return false;
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
   game_delete(g);
   return true;
 }
@@ -85,11 +103,17 @@ bool test_has_half_edge(void) {
 
 bool test_is_well_paired(void) {
   game g = game_default_solution();
-  if (!game_is_well_paired(g)) return false;
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       for (direction d = 0; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) return false;
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
+          game_delete(g);
+          return false;
+        }
       }
     }
   }
@@ -105,25 +129,40 @@ bool test_is_well_paired(void) {
   game_set_piece_orientation(g, 2, 0, EAST);
   game_set_piece_orientation(g, 2, 1, WEST);
   game_set_piece_orientation(g, 1, 2, EAST);
-  if (!game_is_well_paired(g)) return false;
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
   g = game_default();
-  if (game_is_well_paired(g)) return false;
+  if (game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
   g = game_new_empty();
-  if (!game_is_well_paired(g)) return false;
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
   game_delete(g);
   return true;
 }
 
 bool test_is_connected(void) {
   game g = game_default_solution();
-  if (!game_is_connected(g)) return false;
+  if (!game_is_connected(g)) {
+    game_delete(g);
+    return false;
+  }
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY) {
         for (direction d = 0; d < NB_DIRS; d++) {
           if (game_check_edge(g, i, j, d) == NOEDGE &&
               game_has_half_edge(g, i, j, d))
-            return false;
+            {
+              game_delete(g);
+              return false;
+            }
         }
       }
     }
@@ -132,11 +171,20 @@ bool test_is_connected(void) {
   game_set_piece_shape(g, 1, 0, CORNER);
   game_set_piece_orientation(g, 0, 0, EAST);
   game_set_piece_orientation(g, 1, 0, EAST);
-  if (game_is_connected(g)) return false;
+  if (game_is_connected(g)) {
+    game_delete(g);
+    return false;
+  }
   g = game_default();
-  if (game_is_connected(g)) return false;
+  if (game_is_connected(g)) {
+    game_delete(g);
+    return false;
+  }
   g = game_new_empty();
-  if (!game_is_connected(g)) return false;
+  if (!game_is_connected(g)) {
+    game_delete(g);
+    return false;
+  }
   game_delete(g);
   return true;
 }
@@ -149,16 +197,28 @@ bool test_check_edge(void) {
       for (direction d = 0; d < NB_DIRS; d++) {
         if (game_has_half_edge(g, i, j, d) &&
             game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
-          if (game_check_edge(g, i, j, d) == NOEDGE) return false;
+          if (game_check_edge(g, i, j, d) == NOEDGE) {
+            game_delete(g);
+            return false;
+          }
         } else if (game_has_half_edge(g, i, j, d) &&
                    !game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
-          if (game_check_edge(g, i, j, d) != MISMATCH) return false;
+          if (game_check_edge(g, i, j, d) != MISMATCH) {
+            game_delete(g);
+            return false;
+          }
         } else if (!game_has_half_edge(g, i, j, d) &&
                    game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
-          if (game_check_edge(g, i, j, d) == MATCH) return false;
+          if (game_check_edge(g, i, j, d) == MATCH) {
+            game_delete(g);
+            return false;
+          }
         } else if (!game_has_half_edge(g, i, j, d) &&
                    !game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {
-          if (game_check_edge(g, i, j, d) != NOEDGE) return false;
+          if (game_check_edge(g, i, j, d) != NOEDGE) {
+            game_delete(g);
+            return false;
+          }
         }
       }
     }
