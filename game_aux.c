@@ -315,18 +315,33 @@ bool game_is_connected(cgame g) {
     exit(EXIT_FAILURE);
   }
   if (!game_is_well_paired(g)) return false;
-  uint next_i, next_j;
-  int count = 0;
-  if (!game_is_well_paired(g)) return false;
+  bool connected[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+  connected[0][0] = true;
+  bool search = true;
+  uint i_next, j_next;
+
+  while (search == true) {
+    search = false;
+    for (uint i = 0; i < DEFAULT_SIZE; i++) {
+      for (uint j = 0; j < DEFAULT_SIZE; j++) {
+        if (connected[i][j] == true) {
+          for (direction d = NORTH; d < NB_DIRS; d++) {
+            if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
+                connected[i_next][j_next] == false &&
+                game_check_edge(g, i, j, d) == MATCH) {
+              connected[i_next][j_next] = true;
+              search = true;
+            }
+          }
+        }
+      }
+    }
+  }
+
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      for (direction d = NORTH; d < NB_DIRS; d++) {
-        if (!game_get_ajacent_square(g, i, j, d, &next_i, &next_j) ||
-            game_check_edge(g, i, j, d) == NOEDGE)
-          count++;
-        if (count == 4) return false;
-      }
-      count = 0;
+      if (game_get_piece_shape(g, i, j) != EMPTY && connected[i][j] == false)
+        return false;
     }
   }
   return true;
