@@ -175,7 +175,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   } else if (piece_shape == SEGMENT) {
     return (d == piece_dir || d == (piece_dir + 2) % 4);
   } else if (piece_shape == CORNER) {
-    return (d == piece_dir || d == (piece_dir + 3) % 4);
+    return (d == piece_dir || d == (piece_dir + 1) % 4);
   } else if (piece_shape == TEE) {
     return (d == piece_dir || d == (piece_dir + 1) % 4 ||
             d == (piece_dir + 3) % 4);
@@ -187,36 +187,123 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   uint i_next, j_next;
 
-  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next)) {
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
+      !game_has_half_edge(g, i, j, d)) {
     return NOEDGE;
+  }
+  if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
+      game_has_half_edge(g, i, j, d)) {
+    return MISMATCH;
   }
 
   shape current_shape = game_get_piece_shape(g, i, j);
-  direction current_orientation = game_get_piece_orientation(g, i, j);
+  direction current_orientation = d;
 
   shape adjacent_shape = game_get_piece_shape(g, i_next, j_next);
   direction adjacent_orientation =
       game_get_piece_orientation(g, i_next, j_next);
 
-  if (current_shape == EMPTY || adjacent_shape == EMPTY) {
+  if (current_shape == EMPTY) {
     return NOEDGE;
   }
 
-  if (current_orientation == adjacent_orientation) {
-    return MATCH;
-  } else {
-    return MISMATCH;
+  if (game_has_half_edge(g, i, j, d)) {
+    if (adjacent_shape == ENDPOINT) {
+      if (current_orientation == NORTH && adjacent_orientation == SOUTH)
+        return MATCH;
+      else if (current_orientation == EAST && adjacent_orientation == WEST)
+        return MATCH;
+      else if (current_orientation == SOUTH && adjacent_orientation == NORTH)
+        return MATCH;
+      else if (current_orientation == WEST && adjacent_orientation == EAST)
+        return MATCH;
+      else
+        return MISMATCH;
+    }
+    if (adjacent_shape == CORNER) {
+      if (current_orientation == NORTH &&
+          (adjacent_orientation == SOUTH || adjacent_orientation == EAST))
+        return MATCH;
+      else if (current_orientation == EAST &&
+               (adjacent_orientation == SOUTH || adjacent_orientation == WEST))
+        return MATCH;
+      else if (current_orientation == SOUTH &&
+               (adjacent_orientation == NORTH || adjacent_orientation == WEST))
+        return MATCH;
+      else if (current_orientation == WEST &&
+               (adjacent_orientation == NORTH || adjacent_orientation == EAST))
+        return MATCH;
+      else
+        return MISMATCH;
+    }
+    if (adjacent_shape == SEGMENT) {
+      if (current_orientation == NORTH &&
+          (adjacent_orientation == SOUTH || adjacent_orientation == NORTH))
+        return MATCH;
+      else if (current_orientation == EAST &&
+               (adjacent_orientation == EAST || adjacent_orientation == WEST))
+        return MATCH;
+      else if (current_orientation == SOUTH &&
+               (adjacent_orientation == SOUTH || adjacent_orientation == NORTH))
+        return MATCH;
+      else if (current_orientation == WEST &&
+               (adjacent_orientation == EAST || adjacent_orientation == WEST))
+        return MATCH;
+      else
+        return MISMATCH;
+    }
+    if (adjacent_shape == TEE) {
+      if (current_orientation == NORTH &&
+          (adjacent_orientation == SOUTH || adjacent_orientation == WEST ||
+           adjacent_orientation == EAST))
+        return MATCH;
+      else if (current_orientation == EAST &&
+               (adjacent_orientation == SOUTH || adjacent_orientation == WEST ||
+                adjacent_orientation == NORTH))
+        return MATCH;
+      else if (current_orientation == SOUTH &&
+               (adjacent_orientation == NORTH || adjacent_orientation == WEST ||
+                adjacent_orientation == EAST))
+        return MATCH;
+      else if (current_orientation == WEST &&
+               (adjacent_orientation == NORTH ||
+                adjacent_orientation == SOUTH || adjacent_orientation == EAST))
+        return MATCH;
+      else
+        return MISMATCH;
+    }
+    if (adjacent_shape == EMPTY) return MISMATCH;
   }
+  if (!game_has_half_edge(g, i, j, d)) {
+    if (current_orientation == NORTH &&
+        game_has_half_edge(g, i_next, j_next, SOUTH))
+      return MISMATCH;
+    else if (current_orientation == EAST &&
+             game_has_half_edge(g, i_next, j_next, WEST))
+      return MISMATCH;
+    else if (current_orientation == SOUTH &&
+             game_has_half_edge(g, i_next, j_next, NORTH))
+      return MISMATCH;
+    else if (current_orientation == WEST &&
+             game_has_half_edge(g, i_next, j_next, EAST))
+      return MISMATCH;
+    else
+      return NOEDGE;
+  }
+  return NOEDGE;
 }
 
 bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+  uint i_next, j_next;
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       for (direction d = NORTH; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) return false;
+        if (game_check_edge(g, i, j, d) == MISMATCH &&
+            game_get_ajacent_square(g, i, j, d, &i_next, &j_next))
+          return false;
       }
     }
   }
@@ -227,6 +314,7 @@ bool game_is_connected(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+  if (!game_is_well_paired(g)) return false;
   uint next_i, next_j;
   int count = 0;
   if (!game_is_well_paired(g)) return false;

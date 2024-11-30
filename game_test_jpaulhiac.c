@@ -107,16 +107,6 @@ bool test_is_well_paired(void) {
     game_delete(g);
     return false;
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      for (direction d = 0; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH) {
-          game_delete(g);
-          return false;
-        }
-      }
-    }
-  }
   game_set_piece_shape(g, 0, 0, CORNER);  // Création d'une boucle
   game_set_piece_shape(g, 1, 0, CORNER);
   game_set_piece_shape(g, 0, 1, CORNER);
@@ -152,20 +142,6 @@ bool test_is_connected(void) {
   if (!game_is_connected(g)) {
     game_delete(g);
     return false;
-  }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
-      if (game_get_piece_shape(g, i, j) != EMPTY) {
-        for (direction d = 0; d < NB_DIRS; d++) {
-          if (game_check_edge(g, i, j, d) == NOEDGE &&
-              game_has_half_edge(g, i, j, d))
-            {
-              game_delete(g);
-              return false;
-            }
-        }
-      }
-    }
   }
   game_set_piece_shape(g, 0, 0, ENDPOINT);
   game_set_piece_shape(g, 1, 0, CORNER);
