@@ -7,20 +7,20 @@
 #include "game_struct.h"
 
 // Regarde si le jeu existe
-bool valid_game(cgame g) {
+void valid_game(cgame g) {
   if (g == NULL) {
-    return false;
+    fprintf(stderr, "Invalid game argument\n");
+    exit(EXIT_FAILURE);
   }
-  return true;
 }
 
 // Regarde si les coordonnees sont corectes (superieur à 0, inférieur à la
 // taille du jeu)
-bool valid_coordinates(uint i, uint j) {
+void valid_coordinates(uint i, uint j) {
   if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    return false;
+    fprintf(stderr, "Invalid coorinates\n");
+    exit(EXIT_FAILURE);
   }
-  return true;
 }
 
 // Créer un jeu où toutes les cases ont pour paramètres EMPTY et NORTH
@@ -91,7 +91,7 @@ game game_new(shape *shapes, direction *orientations) {
 
 // Duplique le jeu g dans un nouveau jeu
 game game_copy(cgame g) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
+  valid_game(g);
   shape s[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
   direction d[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
   int i = 0, k = 0;
@@ -111,8 +111,8 @@ game game_copy(cgame g) {
 
 // Compare deux jeux g1 et g2 et retourne true si il sont égaux, false sinon
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  if (!valid_game(g1)) exit(EXIT_FAILURE);
-  if (!valid_game(g2)) exit(EXIT_FAILURE);
+  valid_game(g1);
+  valid_game(g2);
   /*if (g1->largeur != g2->largeur || g1->hauteur != g2->hauteur) {
     return false;
   }*/
@@ -147,7 +147,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 
 // Supprime le jeu j et libère sa mémoire
 void game_delete(game g) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
+  valid_game(g);
   int i = 0;
   while (i < DEFAULT_SIZE) {
     free(g->tab[i]);
@@ -159,15 +159,15 @@ void game_delete(game g) {
 
 // Remplace la forme de la case aux coordonnées (i,j) par la forme s
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
-  if (!valid_coordinates(i, j)) exit(EXIT_FAILURE);
+  valid_game(g);
+  valid_coordinates(i, j);
   g->tab[i][j].shape = s;
 }
 
 // Remplace la direction de la case aux coordonnées (i,j) par la direction o
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
-  if (!valid_coordinates(i, j)) exit(EXIT_FAILURE);
+  valid_game(g);
+  valid_coordinates(i, j);
   g->tab[i][j].direction = o;
   // Pour les fonctions set, on attribue les paramètres donnés (o ou s) à la
   // case située aux coordonnées (i,j)
@@ -175,15 +175,15 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
 
 // Retourne la forme de la case aux coordonnèes (i,j)
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
-  if (!valid_coordinates(i, j)) exit(EXIT_FAILURE);
+  valid_game(g);
+  valid_coordinates(i, j);
   return g->tab[i][j].shape;
 }
 
 // Retourne la direction de la case aux coordonnèes (i,j)
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
-  if (!valid_coordinates(i, j)) exit(EXIT_FAILURE);
+  valid_game(g);
+  valid_coordinates(i, j);
   return g->tab[i][j].direction;
   // Pour les fonctions get, on retourne l'information demandée
   // de la case située aux coordonnées (i,j)
@@ -192,8 +192,8 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 // Pivote de un quart de tour la case aux coordonnées (i,j) (dans le sens
 // horaire si nb_quarter_turns est positif, anti-horaire si négatif)
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
-  if (!valid_coordinates(i, j)) exit(EXIT_FAILURE);
+  valid_game(g);
+  valid_coordinates(i, j);
   direction new_dir = g->tab[i][j].direction;
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
   // de rotation
@@ -215,13 +215,13 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 
 // Regarde si le jeu est gagnant, retourne true si c'est le cas, false sinon
 bool game_won(cgame g) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
+  valid_game(g);
   return game_is_connected(g) && game_is_well_paired(g);
 }
 
 // Transforme la direction de toutes les cases vers le nord
 void game_reset_orientation(game g) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
+  valid_game(g);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       g->tab[i][j].direction = NORTH;
@@ -231,7 +231,7 @@ void game_reset_orientation(game g) {
 
 // Mélange les directions de toutes les cases aléatoirement
 void game_shuffle_orientation(game g) {
-  if (!valid_game(g)) exit(EXIT_FAILURE);
+  valid_game(g);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       int rand_dir = rand() % 4;

@@ -7,8 +7,25 @@
 #include "game.h"
 #include "game_struct.h"
 
+// Regarde si le jeu existe
+void valid_game_aux(cgame g) {
+  if (g == NULL) {
+    fprintf(stderr, "Invalid game argument\n");
+    exit(EXIT_FAILURE);
+  }
+}
+
+// Regarde si les coordonnees sont corectes (superieur à 0, inférieur à la
+// taille du jeu)
+void valid_coordinates_aux(uint i, uint j) {
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+    fprintf(stderr, "Invalid coorinates\n");
+    exit(EXIT_FAILURE);
+  }
+}
+
 void game_print(cgame g) {
-  if (!g) exit(EXIT_FAILURE);
+  valid_game_aux(g);
   for (uint i = 0; i < g->hauteur; i++) {
     for (uint j = 0; j < g->largeur; j++) {
       printf(" %c ", g->tab[i][j].shape);
@@ -151,8 +168,8 @@ game game_default_solution(void) {
 
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
-  if (!g || i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0)
-    exit(EXIT_FAILURE);
+  valid_game_aux(g);
+  valid_coordinates_aux(i, j);
   if (d == NORTH) {
     *pi_next = i - 1;
     *pj_next = j;
@@ -171,8 +188,8 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
 }
 
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
-  if (!g || i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0)
-    exit(EXIT_FAILURE);
+  valid_game_aux(g);
+  valid_coordinates_aux(i, j);
   shape piece_shape = game_get_piece_shape(g, i, j);
   direction piece_dir = game_get_piece_orientation(g, i, j);
 
@@ -193,9 +210,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
-  if (!g || i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game_aux(g);
+  valid_coordinates_aux(i, j);
   uint i_next, j_next;
 
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
@@ -309,9 +325,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 }
 
 bool game_is_well_paired(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game_aux(g);
   // On fait une triple boucle for pour observer chaque direction de chaque case
   // du tableau
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -327,9 +341,7 @@ bool game_is_well_paired(cgame g) {
 }
 
 bool game_is_connected(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game_aux(g);
   if (!game_is_well_paired(g)) return false;
   bool connected[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
   // On créer un tableau de booléen qui va nous servir pour savoir si une case
