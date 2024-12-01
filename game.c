@@ -6,6 +6,22 @@
 #include "game_aux.h"
 #include "game_struct.h"
 
+// Regarde si le jeu existe
+void valid_game(cgame g) {
+  if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+}
+
+// Regarde si les coordonnees sont corectes (superieur à 0, inférieur à la
+// taille du jeu)
+void valid_coordinates(uint i, uint j) {
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+    exit(EXIT_FAILURE);
+  }
+}
+
+// Créer un jeu où toutes les cases ont pour paramètres EMPTY et NORTH
 game game_new_empty(void) {
   piece default_piece;
   default_piece.shape = EMPTY;
@@ -32,6 +48,9 @@ game game_new_empty(void) {
   return state;
 }
 
+// Créer un jeu où les cases cherche leurs paramètres à partir des tableaux
+// shapes et orientations (si ils sont vides, on utilise les paramètres par
+// défaut NORTH et EMPTY)
 game game_new(shape *shapes, direction *orientations) {
   piece default_piece;
   uint index = 0;
@@ -68,10 +87,9 @@ game game_new(shape *shapes, direction *orientations) {
   return state;
 }
 
+// Duplique le jeu g dans un nouveau jeu
 game game_copy(cgame g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
   shape s[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
   direction d[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
   int i = 0, k = 0;
@@ -89,10 +107,10 @@ game game_copy(cgame g) {
   return g2;
 }
 
+// Compare deux jeux g1 et g2 et retourne true si il sont égaux, false sinon
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
-  if (g1 == NULL || g2 == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g1);
+  valid_game(g2);
   /*if (g1->largeur != g2->largeur || g1->hauteur != g2->hauteur) {
     return false;
   }*/
@@ -125,10 +143,9 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   return true;
 }
 
+// Supprime le jeu j et libère sa mémoire
 void game_delete(game g) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
   int i = 0;
   while (i < DEFAULT_SIZE) {
     free(g->tab[i]);
@@ -138,98 +155,71 @@ void game_delete(game g) {
   free(g);
 }
 
+// Remplace la forme de la case aux coordonnées (i,j) par la forme s
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
+  valid_coordinates(i, j);
   g->tab[i][j].shape = s;
 }
 
+// Remplace la direction de la case aux coordonnées (i,j) par la direction o
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
+  valid_coordinates(i, j);
   g->tab[i][j].direction = o;
   // Pour les fonctions set, on attribue les paramètres donnés (o ou s) à la
   // case située aux coordonnées (i,j)
 }
 
+// Retourne la forme de la case aux coordonnèes (i,j)
 shape game_get_piece_shape(cgame g, uint i, uint j) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
+  valid_coordinates(i, j);
   return g->tab[i][j].shape;
 }
 
+// Retourne la direction de la case aux coordonnèes (i,j)
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
+  valid_coordinates(i, j);
   return g->tab[i][j].direction;
   // Pour les fonctions get, on retourne l'information demandée
   // de la case située aux coordonnées (i,j)
 }
 
+// Pivote de un quart de tour la case aux coordonnées (i,j) (dans le sens
+// horaire si nb_quarter_turns est positif, anti-horaire si négatif)
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
-  if (g == NULL) {
-    exit(EXIT_FAILURE);
-  }
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    exit(EXIT_FAILURE);
-  }
+  valid_game(g);
+  valid_coordinates(i, j);
   direction new_dir = g->tab[i][j].direction;
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
   // de rotation
   if (nb_quarter_turns > 0) {
-    // On fait une boucle for pour le nombre de quart de tour à faire (sens
-    // horaire si nb_quarter_turns est positif, sens anti-horaire si négatif)
+    // On fait une boucle for pour le nombre de quart de tour à faire
     for (int k = 0; k < nb_quarter_turns; k++) {
-      if (new_dir == NORTH)
-        new_dir = EAST;
-      else if (new_dir == EAST)
-        new_dir = SOUTH;
-      else if (new_dir == SOUTH)
-        new_dir = WEST;
-      else if (new_dir == WEST)
-        new_dir = NORTH;
+      new_dir = (new_dir + 1) % 4;
     }
     g->tab[i][j].direction = new_dir;
   } else if (nb_quarter_turns < 0) {
     // On transforme nb_quarter_turns en positif pour la boucle
     nb_quarter_turns = nb_quarter_turns * (-1);
     for (int k = 0; k < nb_quarter_turns; k++) {
-      if (new_dir == NORTH)
-        new_dir = WEST;
-      else if (new_dir == EAST)
-        new_dir = NORTH;
-      else if (new_dir == SOUTH)
-        new_dir = EAST;
-      else if (new_dir == WEST)
-        new_dir = SOUTH;
+      new_dir = (new_dir - 1) % 4;
     }
     g->tab[i][j].direction = new_dir;
   }
 }
 
+// Regarde si le jeu est gagnant, retourne true si c'est le cas, false sinon
 bool game_won(cgame g) {
-  if (!g) exit(EXIT_FAILURE);
+  valid_game(g);
   return game_is_connected(g) && game_is_well_paired(g);
 }
 
+// Transforme la direction de toutes les cases vers le nord
 void game_reset_orientation(game g) {
-  if (!g || g->tab == NULL) exit(EXIT_FAILURE);
+  valid_game(g);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       g->tab[i][j].direction = NORTH;
@@ -237,8 +227,9 @@ void game_reset_orientation(game g) {
   }
 }
 
+// Mélange les directions de toutes les cases aléatoirement
 void game_shuffle_orientation(game g) {
-  if (!g) exit(EXIT_FAILURE);
+  valid_game(g);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       int rand_dir = rand() % 4;
