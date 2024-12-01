@@ -24,6 +24,7 @@ void valid_coordinates_aux(uint i, uint j) {
   }
 }
 
+// Affiche le jeu
 void game_print(cgame g) {
   valid_game_aux(g);
   for (uint i = 0; i < g->hauteur; i++) {
@@ -34,6 +35,7 @@ void game_print(cgame g) {
   }
 }
 
+// Créer un jeu avec les paramètres de "default_game" (cf Documentation Net)
 game game_default(void) {
   struct game_s *state = malloc(sizeof(struct game_s));
   if (state == NULL) exit(EXIT_FAILURE);
@@ -100,6 +102,7 @@ game game_default(void) {
   return state;
 }
 
+// Créer un jeu avec la solution de "default_game" (cf Documentation Net)
 game game_default_solution(void) {
   struct game_s *state = malloc(sizeof(struct game_s));
   if (state == NULL) exit(EXIT_FAILURE);
@@ -166,6 +169,9 @@ game game_default_solution(void) {
   return state;
 }
 
+// Obtient les coordonnées de la case adjacente à la case (i,j) dans la
+// direction d et stock ces coordonnées dans pi_next et pj_next
+// Retourne true si la case adjacente existe et false sinon
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
   valid_game_aux(g);
@@ -187,6 +193,8 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
           *pj_next >= 0);
 }
 
+// Regarde si la case (i,j) possède un half edge dans la direction d
+// Retourne true si c'est le cas, false sinon
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   valid_game_aux(g);
   valid_coordinates_aux(i, j);
@@ -209,6 +217,7 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   return false;
 }
 
+// Retourne l'état du half edge de la case (i,j) dans la direction d
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   valid_game_aux(g);
   valid_coordinates_aux(i, j);
@@ -324,6 +333,8 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   return NOEDGE;
 }
 
+// Vérifie que tous les half edges de g sont bien connectés (il n'y a pas de
+// half_edges MISMATCH)
 bool game_is_well_paired(cgame g) {
   valid_game_aux(g);
   // On fait une triple boucle for pour observer chaque direction de chaque case
@@ -340,6 +351,7 @@ bool game_is_well_paired(cgame g) {
   return true;
 }
 
+// Vérifie que toutes les cases du jeu g sont connectées entre elles
 bool game_is_connected(cgame g) {
   valid_game_aux(g);
   if (!game_is_well_paired(g)) return false;
