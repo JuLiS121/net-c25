@@ -19,10 +19,14 @@ void game_print(cgame g) {
 
 game game_default(void) {
   struct game_s *state = malloc(sizeof(struct game_s));
+  if (state == NULL) exit(EXIT_FAILURE);
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  if (state->tab == NULL) exit(EXIT_FAILURE);
+
+  // Allocation mémoire du tableau en 2D
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(
-        DEFAULT_SIZE * sizeof(piece));  // Allocation mémoire du tableau en 2D
+    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
+    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
   }
 
   state->tab[0][0].direction = WEST;
@@ -74,17 +78,21 @@ game game_default(void) {
   state->tab[4][3].direction = EAST;
   state->tab[4][3].shape = ENDPOINT;
   state->tab[4][4].direction = SOUTH;
-  state->tab[4][4].shape =
-      ENDPOINT;  // Attribution de chaque direction et forme pour chaque case
+  state->tab[4][4].shape = ENDPOINT;
+  // Attribution de chaque direction et forme pour chaque case
   return state;
 }
 
 game game_default_solution(void) {
   struct game_s *state = malloc(sizeof(struct game_s));
+  if (state == NULL) exit(EXIT_FAILURE);
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  if (state->tab == NULL) exit(EXIT_FAILURE);
+
+  // Allocation mémoire du tableau en 2D
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(
-        DEFAULT_SIZE * sizeof(piece));  // Allocation mémoire du tableau en 2D
+    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
+    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
   }
 
   state->tab[0][0].direction = EAST;
@@ -136,8 +144,8 @@ game game_default_solution(void) {
   state->tab[4][3].direction = NORTH;
   state->tab[4][3].shape = ENDPOINT;
   state->tab[4][4].direction = NORTH;
-  state->tab[4][4].shape =
-      ENDPOINT;  // Attribution de chaque direction et forme pour chaque case
+  state->tab[4][4].shape = ENDPOINT;
+  // Attribution de chaque direction et forme pour chaque case
   return state;
 }
 
@@ -185,6 +193,9 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
 }
 
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
+  if (!g || i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+    exit(EXIT_FAILURE);
+  }
   uint i_next, j_next;
 
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
@@ -307,8 +318,8 @@ bool game_is_well_paired(cgame g) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       for (direction d = NORTH; d < NB_DIRS; d++) {
         if (game_check_edge(g, i, j, d) == MISMATCH)
-          return false;  // On vérifie que aucun half edges soit des MISMATCH,
-                         // si c'est le cas, la fonction renvoie false
+          return false;  // On vérifie que aucun half edges ne soit des
+                         // MISMATCH, si c'est le cas, la fonction renvoie false
       }
     }
   }

@@ -12,17 +12,21 @@ game game_new_empty(void) {
   default_piece.direction = NORTH;  // Initialisation des pièces de game (ici
                                     // EMPTY et NORTH car game_new_empty)
   struct game_s *state = malloc(sizeof(struct game_s));
+  if (state == NULL) exit(EXIT_FAILURE);
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  if (state->tab == NULL) exit(EXIT_FAILURE);
+
+  // Allocation mémoire du tableau en 2D
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(
-        DEFAULT_SIZE * sizeof(piece));  // Allocation mémoire du tableau en 2D
+    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
+    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
   }
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
-      state->tab[i][j] =
-          default_piece;  // Attribution de la direction et la forme de
-                          // chaque piece dans le tableau
+      state->tab[i][j] = default_piece;
+      // Attribution de la direction et la forme de
+      // chaque piece dans le tableau
     }
   }
   return state;
@@ -32,10 +36,14 @@ game game_new(shape *shapes, direction *orientations) {
   piece default_piece;
   uint index = 0;
   struct game_s *state = malloc(sizeof(struct game_s));
+  if (state == NULL) exit(EXIT_FAILURE);
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  if (state->tab == NULL) exit(EXIT_FAILURE);
+
+  // Allocation mémoire du tableau en 2D
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(
-        DEFAULT_SIZE * sizeof(piece));  // Allocation mémoire du tableau en 2D
+    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
+    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
   }
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
@@ -48,14 +56,13 @@ game game_new(shape *shapes, direction *orientations) {
       else
         default_piece.direction = orientations[index];
       if (shapes == NULL)
-        default_piece.shape =
-            EMPTY;  // Si l'orientation ou la forme est nulle, on atribue le
-                    // paramètre par défaut (NORTH et EMPTY)
+        default_piece.shape = EMPTY;
       else
         default_piece.shape = shapes[index];
-      state->tab[i][j] =
-          default_piece;  // Sinon on attribue l'élément dans les tableaux qui
-                          // correspond à la case grace à l'index
+      // Si l'orientation ou la forme est nulle, on atribue le
+      // paramètre par défaut (NORTH et EMPTY), sinon on attribue l'élément dans
+      // les tableaux qui correspond à la case grace à l'index
+      state->tab[i][j] = default_piece;
     }
   }
   return state;
@@ -135,6 +142,9 @@ void game_set_piece_shape(game g, uint i, uint j, shape s) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+    exit(EXIT_FAILURE);
+  }
   g->tab[i][j].shape = s;
 }
 
@@ -142,13 +152,19 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+    exit(EXIT_FAILURE);
+  }
   g->tab[i][j].direction = o;
-  // Pour les fonctions set, il suffit d'attribuer
-  // les paramètres donnés (o ou s) à la case située aux coordonnées (i,j)
+  // Pour les fonctions set, on attribue les paramètres donnés (o ou s) à la
+  // case située aux coordonnées (i,j)
 }
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
   if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
     exit(EXIT_FAILURE);
   }
   return g->tab[i][j].shape;
@@ -158,6 +174,9 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+    exit(EXIT_FAILURE);
+  }
   return g->tab[i][j].direction;
   // Pour les fonctions get, on retourne l'information demandée
   // de la case située aux coordonnées (i,j)
@@ -165,6 +184,9 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (g == NULL) {
+    exit(EXIT_FAILURE);
+  }
+  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
     exit(EXIT_FAILURE);
   }
   direction new_dir = g->tab[i][j].direction;
