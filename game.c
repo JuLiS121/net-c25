@@ -18,9 +18,33 @@ void valid_game(cgame g) {
 // taille du jeu)
 void valid_coordinates(uint i, uint j) {
   if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    fprintf(stderr, "Invalid coorinates\n");
+    fprintf(stderr, "Invalid coordinates\n");
     exit(EXIT_FAILURE);
   }
+}
+
+// Créer et alloue un nouveau jeu
+struct game_s *create_game(void) {
+  struct game_s *state = malloc(sizeof(struct game_s));
+  if (state == NULL) {
+    fprintf(stderr, "Allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  if (state->tab == NULL) {
+    fprintf(stderr, "Allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+
+  // Allocation mémoire du tableau en 2D
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
+    if (state->tab[i] == NULL) {
+      fprintf(stderr, "Allocation error\n");
+      exit(EXIT_FAILURE);
+    }
+  }
+  return state;
 }
 
 // Créer un jeu où toutes les cases ont pour paramètres EMPTY et NORTH
@@ -29,16 +53,7 @@ game game_new_empty(void) {
   default_piece.shape = EMPTY;
   default_piece.direction = NORTH;  // Initialisation des pièces de game (ici
                                     // EMPTY et NORTH car game_new_empty)
-  struct game_s *state = malloc(sizeof(struct game_s));
-  if (state == NULL) exit(EXIT_FAILURE);
-  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
-  if (state->tab == NULL) exit(EXIT_FAILURE);
-
-  // Allocation mémoire du tableau en 2D
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
-    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
-  }
+  struct game_s *state = create_game();
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
@@ -50,22 +65,13 @@ game game_new_empty(void) {
   return state;
 }
 
-// Créer un jeu où les cases cherche leurs paramètres à partir des tableaux
+// Créer un jeu où les cases cherchent leurs paramètres à partir des tableaux
 // shapes et orientations (si ils sont vides, on utilise les paramètres par
 // défaut NORTH et EMPTY)
 game game_new(shape *shapes, direction *orientations) {
   piece default_piece;
   uint index = 0;
-  struct game_s *state = malloc(sizeof(struct game_s));
-  if (state == NULL) exit(EXIT_FAILURE);
-  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
-  if (state->tab == NULL) exit(EXIT_FAILURE);
-
-  // Allocation mémoire du tableau en 2D
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
-    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
-  }
+  struct game_s *state = create_game();
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
@@ -145,7 +151,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   return true;
 }
 
-// Supprime le jeu j et libère sa mémoire
+// Supprime le jeu g et libère sa mémoire
 void game_delete(game g) {
   valid_game(g);
   int i = 0;
@@ -169,24 +175,20 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   valid_game(g);
   valid_coordinates(i, j);
   g->tab[i][j].direction = o;
-  // Pour les fonctions set, on attribue les paramètres donnés (o ou s) à la
-  // case située aux coordonnées (i,j)
 }
 
-// Retourne la forme de la case aux coordonnèes (i,j)
+// Retourne la forme de la case aux coordonnées (i,j)
 shape game_get_piece_shape(cgame g, uint i, uint j) {
   valid_game(g);
   valid_coordinates(i, j);
   return g->tab[i][j].shape;
 }
 
-// Retourne la direction de la case aux coordonnèes (i,j)
+// Retourne la direction de la case aux coordonnées (i,j)
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
   valid_game(g);
   valid_coordinates(i, j);
   return g->tab[i][j].direction;
-  // Pour les fonctions get, on retourne l'information demandée
-  // de la case située aux coordonnées (i,j)
 }
 
 // Pivote de un quart de tour la case aux coordonnées (i,j) (dans le sens
@@ -213,7 +215,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   }
 }
 
-// Regarde si le jeu est gagnant, retourne true si c'est le cas, false sinon
+// Vérifie si le jeu est gagnant
 bool game_won(cgame g) {
   valid_game(g);
   return game_is_connected(g) && game_is_well_paired(g);

@@ -19,9 +19,33 @@ void valid_game_aux(cgame g) {
 // taille du jeu)
 void valid_coordinates_aux(uint i, uint j) {
   if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
-    fprintf(stderr, "Invalid coorinates\n");
+    fprintf(stderr, "Invalid coordinates\n");
     exit(EXIT_FAILURE);
   }
+}
+
+// Créer et alloue un nouveau jeu
+struct game_s *create_game_aux(void) {
+  struct game_s *state = malloc(sizeof(struct game_s));
+  if (state == NULL) {
+    fprintf(stderr, "Allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
+  if (state->tab == NULL) {
+    fprintf(stderr, "Allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+
+  // Allocation mémoire du tableau en 2D
+  for (uint i = 0; i < DEFAULT_SIZE; i++) {
+    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
+    if (state->tab[i] == NULL) {
+      fprintf(stderr, "Allocation error\n");
+      exit(EXIT_FAILURE);
+    }
+  }
+  return state;
 }
 
 // Affiche le jeu
@@ -37,16 +61,7 @@ void game_print(cgame g) {
 
 // Créer un jeu avec les paramètres de "default_game" (cf Documentation Net)
 game game_default(void) {
-  struct game_s *state = malloc(sizeof(struct game_s));
-  if (state == NULL) exit(EXIT_FAILURE);
-  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
-  if (state->tab == NULL) exit(EXIT_FAILURE);
-
-  // Allocation mémoire du tableau en 2D
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
-    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
-  }
+  struct game_s *state = create_game_aux();
 
   state->tab[0][0].direction = WEST;
   state->tab[0][0].shape = CORNER;
@@ -104,16 +119,7 @@ game game_default(void) {
 
 // Créer un jeu avec la solution de "default_game" (cf Documentation Net)
 game game_default_solution(void) {
-  struct game_s *state = malloc(sizeof(struct game_s));
-  if (state == NULL) exit(EXIT_FAILURE);
-  state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
-  if (state->tab == NULL) exit(EXIT_FAILURE);
-
-  // Allocation mémoire du tableau en 2D
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
-    if (state->tab[i] == NULL) exit(EXIT_FAILURE);
-  }
+  struct game_s *state = create_game_aux();
 
   state->tab[0][0].direction = EAST;
   state->tab[0][0].shape = CORNER;
@@ -193,8 +199,7 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
           *pj_next >= 0);
 }
 
-// Regarde si la case (i,j) possède un half edge dans la direction d
-// Retourne true si c'est le cas, false sinon
+// Vérifie si la case (i,j) possède un half edge dans la direction d
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   valid_game_aux(g);
   valid_coordinates_aux(i, j);
@@ -297,7 +302,7 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   return NOEDGE;
 }
 
-// Vérifie que tous les half edges de g sont bien connectés (il n'y a pas de
+// Vérifie que tous les half edges du jeu g sont bien connectés (il n'y a pas de
 // half_edges MISMATCH)
 bool game_is_well_paired(cgame g) {
   valid_game_aux(g);
