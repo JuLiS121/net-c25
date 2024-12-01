@@ -40,18 +40,22 @@ game game_new(shape *shapes, direction *orientations) {
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
+      // On calcul l'index qui permet d'aller chercher les paramètres que l'on
+      // veut attribuer à nos cases
       index = i * DEFAULT_SIZE + j;
       if (orientations == NULL)
         default_piece.direction = NORTH;
       else
         default_piece.direction = orientations[index];
       if (shapes == NULL)
-        default_piece.shape = EMPTY;
+        default_piece.shape =
+            EMPTY;  // Si l'orientation ou la forme est nulle, on atribue le
+                    // paramètre par défaut (NORTH et EMPTY)
       else
         default_piece.shape = shapes[index];
       state->tab[i][j] =
-          default_piece;  // Attribution de la direction et la forme de
-                          // chaque piece dans le tableau
+          default_piece;  // Sinon on attribue l'élément dans les tableaux qui
+                          // correspond à la case grace à l'index
     }
   }
   return state;
@@ -61,12 +65,12 @@ game game_copy(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  shape s[DEFAULT_SIZE/*g->hauteur*/ * DEFAULT_SIZE/*g->largeur*/];
-  direction d[DEFAULT_SIZE/*g->hauteur*/ * DEFAULT_SIZE/*g->largeur*/];
+  shape s[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
+  direction d[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
   int i = 0, k = 0;
-  while (i < DEFAULT_SIZE/*g->hauteur*/) {
+  while (i < DEFAULT_SIZE /*g->hauteur*/) {
     int j = 0;
-    while (j < DEFAULT_SIZE/*g->largeur*/) {
+    while (j < DEFAULT_SIZE /*g->largeur*/) {
       s[k] = g->tab[i][j].shape;
       d[k] = g->tab[i][j].direction;
       j++;
@@ -87,9 +91,9 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   }*/
   if (!ignore_orientation) {
     int i = 0;
-    while (i < DEFAULT_SIZE/*g1->hauteur*/) {
+    while (i < DEFAULT_SIZE /*g1->hauteur*/) {
       int j = 0;
-      while (j < DEFAULT_SIZE/*g1->largeur*/) {
+      while (j < DEFAULT_SIZE /*g1->largeur*/) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape ||
             g1->tab[i][j].direction != g2->tab[i][j].direction) {
           return false;
@@ -100,9 +104,9 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     }
   } else {
     int i = 0;
-    while (i < DEFAULT_SIZE/*g1->hauteur*/) {
+    while (i < DEFAULT_SIZE /*g1->hauteur*/) {
       int j = 0;
-      while (j < DEFAULT_SIZE/*g1->largeur*/) {
+      while (j < DEFAULT_SIZE /*g1->largeur*/) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
           return false;
         }
@@ -139,6 +143,8 @@ void game_set_piece_orientation(game g, uint i, uint j, direction o) {
     exit(EXIT_FAILURE);
   }
   g->tab[i][j].direction = o;
+  // Pour les fonctions set, il suffit d'attribuer
+  // les paramètres donnés (o ou s) à la case située aux coordonnées (i,j)
 }
 
 shape game_get_piece_shape(cgame g, uint i, uint j) {
@@ -153,6 +159,8 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
     exit(EXIT_FAILURE);
   }
   return g->tab[i][j].direction;
+  // Pour les fonctions get, on retourne l'information demandée
+  // de la case située aux coordonnées (i,j)
 }
 
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
@@ -160,7 +168,11 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     exit(EXIT_FAILURE);
   }
   direction new_dir = g->tab[i][j].direction;
+  // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
+  // de rotation
   if (nb_quarter_turns > 0) {
+    // On fait une boucle for pour le nombre de quart de tour à faire (sens
+    // horaire si nb_quarter_turns est positif, sens anti-horaire si négatif)
     for (int k = 0; k < nb_quarter_turns; k++) {
       if (new_dir == NORTH)
         new_dir = EAST;
@@ -173,6 +185,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     }
     g->tab[i][j].direction = new_dir;
   } else if (nb_quarter_turns < 0) {
+    // On transforme nb_quarter_turns en positif pour la boucle
     nb_quarter_turns = nb_quarter_turns * (-1);
     for (int k = 0; k < nb_quarter_turns; k++) {
       if (new_dir == NORTH)

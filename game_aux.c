@@ -194,7 +194,8 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
       game_has_half_edge(g, i, j, d)) {
     return MISMATCH;
-  }
+  }  // On gère les cas où il n'y a pas de case adjacente en premier pour éviter
+     // les erreurs de coordonnées en dehors du tableau
 
   shape current_shape = game_get_piece_shape(g, i, j);
   direction current_orientation = d;
@@ -206,8 +207,9 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   if (current_shape == EMPTY) {
     return NOEDGE;
   }
-
-  if (game_has_half_edge(g, i, j, d)) {
+  // On regarde si la case possède un half edge dans la direction donnée
+  if (game_has_half_edge(g, i, j, d)) {  // Si oui, on gère les cas pour chaque
+                                         // forme de la case adjacente
     if (adjacent_shape == ENDPOINT) {
       if (current_orientation == NORTH && adjacent_orientation == SOUTH)
         return MATCH;
@@ -274,7 +276,9 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     }
     if (adjacent_shape == EMPTY) return MISMATCH;
   }
-  if (!game_has_half_edge(g, i, j, d)) {
+  if (!game_has_half_edge(
+          g, i, j, d)) {  // Sinon, on vérifie que la case adjacente ne possède
+                          // pas de half edge vers la case que l'on observe
     if (current_orientation == NORTH &&
         game_has_half_edge(g, i_next, j_next, SOUTH))
       return MISMATCH;
@@ -297,13 +301,14 @@ bool game_is_well_paired(cgame g) {
   if (g == NULL) {
     exit(EXIT_FAILURE);
   }
-  uint i_next, j_next;
+  // On fait une triple boucle for pour observer chaque direction de chaque case
+  // du tableau
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       for (direction d = NORTH; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH &&
-            game_get_ajacent_square(g, i, j, d, &i_next, &j_next))
-          return false;
+        if (game_check_edge(g, i, j, d) == MISMATCH)
+          return false;  // On vérifie que aucun half edges soit des MISMATCH,
+                         // si c'est le cas, la fonction renvoie false
       }
     }
   }
@@ -316,11 +321,17 @@ bool game_is_connected(cgame g) {
   }
   if (!game_is_well_paired(g)) return false;
   bool connected[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+  // On créer un tableau de booléen qui va nous servir pour savoir si une case
+  // est connectée au reste du jeu
   connected[0][0] = true;
-  bool search = true;
+  bool search = true;  // Cette variable sert à gerer la boucle while
   uint i_next, j_next;
 
   while (search == true) {
+    // La boucle while contient une triple boucle for qui sert à parcourir le
+    // jeu, si on trouve une case connectée on regarde si un de ses voisins
+    // n'est pas connecté, si c'est le cas alors on le connecte est on
+    // recommence la boucle
     search = false;
     for (uint i = 0; i < DEFAULT_SIZE; i++) {
       for (uint j = 0; j < DEFAULT_SIZE; j++) {
@@ -337,7 +348,10 @@ bool game_is_connected(cgame g) {
       }
     }
   }
-
+  // La boucle s'arrête lorsque elle ne trouve plus de case à connectée, on
+  // regarde alors toutes les cases avec une double boucle for et si une case
+  // non-vide n'est pas connecté c'est que le jeu n'est pas connecté et la
+  // fonction renvoie false
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && connected[i][j] == false)
