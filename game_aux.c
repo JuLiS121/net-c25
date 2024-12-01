@@ -217,6 +217,44 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   return false;
 }
 
+// Retourne l'état des half edges entre deux cases en admettant que la case
+// actuelle à un half edge
+edge_status edge_connection(shape adjacent_shape, direction adjacent_direction,
+                            direction current_direction) {
+  if (adjacent_shape == ENDPOINT) {
+    if (current_direction == (adjacent_direction + 2) % 4)
+      return MATCH;
+    else
+      return MISMATCH;
+  }
+  if (adjacent_shape == SEGMENT) {
+    if (current_direction == (adjacent_direction + 2) % 4 ||
+        current_direction == adjacent_direction)
+      return MATCH;
+    else
+      return MISMATCH;
+  }
+  if (adjacent_shape == CORNER) {
+    if (current_direction == (adjacent_direction + 2) % 4 ||
+        current_direction == (adjacent_direction + 3) % 4)
+      return MATCH;
+    else
+      return MISMATCH;
+  }
+  if (adjacent_shape == TEE) {
+    if (current_direction == (adjacent_direction + 2) % 4 ||
+        current_direction == (adjacent_direction + 1) % 4 ||
+        current_direction == (adjacent_direction + 3) % 4)
+      return MATCH;
+    else
+      return MISMATCH;
+  }
+  if (adjacent_shape == EMPTY) {
+    return MISMATCH;
+  }
+  return MISMATCH;
+}
+
 // Retourne l'état du half edge de la case (i,j) dans la direction d
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   valid_game_aux(g);
@@ -244,90 +282,16 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
     return NOEDGE;
   }
   // On regarde si la case possède un half edge dans la direction donnée
-  if (game_has_half_edge(g, i, j, d)) {  // Si oui, on gère les cas pour chaque
-                                         // forme de la case adjacente
-    if (adjacent_shape == ENDPOINT) {
-      if (current_orientation == NORTH && adjacent_orientation == SOUTH)
-        return MATCH;
-      else if (current_orientation == EAST && adjacent_orientation == WEST)
-        return MATCH;
-      else if (current_orientation == SOUTH && adjacent_orientation == NORTH)
-        return MATCH;
-      else if (current_orientation == WEST && adjacent_orientation == EAST)
-        return MATCH;
-      else
-        return MISMATCH;
-    }
-    if (adjacent_shape == CORNER) {
-      if (current_orientation == NORTH &&
-          (adjacent_orientation == SOUTH || adjacent_orientation == EAST))
-        return MATCH;
-      else if (current_orientation == EAST &&
-               (adjacent_orientation == SOUTH || adjacent_orientation == WEST))
-        return MATCH;
-      else if (current_orientation == SOUTH &&
-               (adjacent_orientation == NORTH || adjacent_orientation == WEST))
-        return MATCH;
-      else if (current_orientation == WEST &&
-               (adjacent_orientation == NORTH || adjacent_orientation == EAST))
-        return MATCH;
-      else
-        return MISMATCH;
-    }
-    if (adjacent_shape == SEGMENT) {
-      if (current_orientation == NORTH &&
-          (adjacent_orientation == SOUTH || adjacent_orientation == NORTH))
-        return MATCH;
-      else if (current_orientation == EAST &&
-               (adjacent_orientation == EAST || adjacent_orientation == WEST))
-        return MATCH;
-      else if (current_orientation == SOUTH &&
-               (adjacent_orientation == SOUTH || adjacent_orientation == NORTH))
-        return MATCH;
-      else if (current_orientation == WEST &&
-               (adjacent_orientation == EAST || adjacent_orientation == WEST))
-        return MATCH;
-      else
-        return MISMATCH;
-    }
-    if (adjacent_shape == TEE) {
-      if (current_orientation == NORTH &&
-          (adjacent_orientation == SOUTH || adjacent_orientation == WEST ||
-           adjacent_orientation == EAST))
-        return MATCH;
-      else if (current_orientation == EAST &&
-               (adjacent_orientation == SOUTH || adjacent_orientation == WEST ||
-                adjacent_orientation == NORTH))
-        return MATCH;
-      else if (current_orientation == SOUTH &&
-               (adjacent_orientation == NORTH || adjacent_orientation == WEST ||
-                adjacent_orientation == EAST))
-        return MATCH;
-      else if (current_orientation == WEST &&
-               (adjacent_orientation == NORTH ||
-                adjacent_orientation == SOUTH || adjacent_orientation == EAST))
-        return MATCH;
-      else
-        return MISMATCH;
-    }
-    if (adjacent_shape == EMPTY) return MISMATCH;
+  if (game_has_half_edge(g, i, j, d)) {
+    return edge_connection(adjacent_shape, adjacent_orientation,
+                           current_orientation);
   }
-  if (!game_has_half_edge(
-          g, i, j, d)) {  // Sinon, on vérifie que la case adjacente ne possède
-                          // pas de half edge vers la case que l'on observe
-    if (current_orientation == NORTH &&
-        game_has_half_edge(g, i_next, j_next, SOUTH))
+  if (!game_has_half_edge(g, i, j, d)) {
+    if (edge_connection(adjacent_shape, adjacent_orientation,
+                        current_orientation) == MATCH)
       return MISMATCH;
-    else if (current_orientation == EAST &&
-             game_has_half_edge(g, i_next, j_next, WEST))
-      return MISMATCH;
-    else if (current_orientation == SOUTH &&
-             game_has_half_edge(g, i_next, j_next, NORTH))
-      return MISMATCH;
-    else if (current_orientation == WEST &&
-             game_has_half_edge(g, i_next, j_next, EAST))
-      return MISMATCH;
-    else
+    else if (edge_connection(adjacent_shape, adjacent_orientation,
+                             current_orientation) == MISMATCH)
       return NOEDGE;
   }
   return NOEDGE;
