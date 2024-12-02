@@ -17,8 +17,8 @@ void valid_game_aux(cgame g) {
 
 // Regarde si les coordonnees sont corectes (superieur à 0, inférieur à la
 // taille du jeu)
-void valid_coordinates_aux(uint i, uint j) {
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+void valid_coordinates_aux(cgame g, uint i, uint j) {
+  if (i > g->height || j > g->width || i < 0 || j < 0) {
     fprintf(stderr, "Invalid coordinates\n");
     exit(EXIT_FAILURE);
   }
@@ -57,8 +57,8 @@ struct game_s *create_game_aux(void) {
 // Affiche le jeu
 void game_print(cgame g) {
   valid_game_aux(g);
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
       printf(" %c ", g->tab[i][j].shape);
     }
     printf("\n");
@@ -120,6 +120,8 @@ game game_default(void) {
   state->tab[4][4].direction = SOUTH;
   state->tab[4][4].shape = ENDPOINT;
   // Attribution de chaque direction et forme pour chaque case
+  state->height = DEFAULT_SIZE;
+  state->width = DEFAULT_SIZE;
   return state;
 }
 
@@ -178,6 +180,8 @@ game game_default_solution(void) {
   state->tab[4][4].direction = NORTH;
   state->tab[4][4].shape = ENDPOINT;
   // Attribution de chaque direction et forme pour chaque case
+  state->height = DEFAULT_SIZE;
+  state->width = DEFAULT_SIZE;
   return state;
 }
 
@@ -187,7 +191,7 @@ game game_default_solution(void) {
 bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
                              uint *pi_next, uint *pj_next) {
   valid_game_aux(g);
-  valid_coordinates_aux(i, j);
+  valid_coordinates_aux(g, i, j);
   if (d == NORTH) {
     *pi_next = i - 1;
     *pj_next = j;
@@ -201,14 +205,14 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
     *pi_next = i;
     *pj_next = j - 1;
   }
-  return (*pi_next < DEFAULT_SIZE && *pj_next < DEFAULT_SIZE && *pi_next >= 0 &&
+  return (*pi_next < g->height && *pj_next < g->width && *pi_next >= 0 &&
           *pj_next >= 0);
 }
 
 // Vérifie si la case (i,j) possède un half edge dans la direction d
 bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   valid_game_aux(g);
-  valid_coordinates_aux(i, j);
+  valid_coordinates_aux(g, i, j);
   shape piece_shape = game_get_piece_shape(g, i, j);
   direction piece_dir = game_get_piece_orientation(g, i, j);
 
@@ -269,7 +273,7 @@ edge_status edge_connection(shape adjacent_shape, direction adjacent_direction,
 // Retourne l'état du half edge de la case (i,j) dans la direction d
 edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
   valid_game_aux(g);
-  valid_coordinates_aux(i, j);
+  valid_coordinates_aux(g, i, j);
   uint i_next, j_next;
 
   if (!game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
@@ -314,8 +318,8 @@ bool game_is_well_paired(cgame g) {
   valid_game_aux(g);
   // On fait une triple boucle for pour observer chaque direction de chaque case
   // du tableau
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
       for (direction d = NORTH; d < NB_DIRS; d++) {
         if (game_check_edge(g, i, j, d) == MISMATCH)
           return false;  // On vérifie que aucun half edges ne soit des
@@ -330,7 +334,7 @@ bool game_is_well_paired(cgame g) {
 bool game_is_connected(cgame g) {
   valid_game_aux(g);
   if (!game_is_well_paired(g)) return false;
-  bool connected[DEFAULT_SIZE][DEFAULT_SIZE] = {false};
+  bool connected[DEFAULT_SIZE][DEFAULT_SIZE] = {false};  // A modif
   // On créer un tableau de booléen qui va nous servir pour savoir si une case
   // est connectée au reste du jeu
   connected[0][0] = true;
@@ -343,8 +347,8 @@ bool game_is_connected(cgame g) {
     // n'est pas connecté, si c'est le cas alors on le connecte est on
     // recommence la boucle
     search = false;
-    for (uint i = 0; i < DEFAULT_SIZE; i++) {
-      for (uint j = 0; j < DEFAULT_SIZE; j++) {
+    for (uint i = 0; i < g->height; i++) {
+      for (uint j = 0; j < g->width; j++) {
         if (connected[i][j] == true) {
           for (direction d = NORTH; d < NB_DIRS; d++) {
             if (game_get_ajacent_square(g, i, j, d, &i_next, &j_next) &&
@@ -362,8 +366,8 @@ bool game_is_connected(cgame g) {
   // regarde alors toutes les cases avec une double boucle for et si une case
   // non-vide n'est pas connecté c'est que le jeu n'est pas connecté et la
   // fonction renvoie false
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && connected[i][j] == false)
         return false;
     }

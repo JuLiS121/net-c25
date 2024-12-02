@@ -13,8 +13,8 @@ typedef struct piece_t {
 struct game_s {
   piece **tab;  // Tableau contenent chaque ligne de la grille de jeu sous forme
                 // de tableau
-  int hauteur;  // Hauteur de la grille
-  int largeur;  // Largeur de la grille
+  int height;   // Hauteur de la grille
+  int width;    // Largeur de la grille
   bool wrapping;  // Booléen indiquant si le jeu est en wrapping ou non
 };
 
