@@ -61,11 +61,13 @@ bool test_won(void) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_default();
   if (game_won(g)) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_new_empty();
   if (!game_won(g)) {
     game_delete(g);
