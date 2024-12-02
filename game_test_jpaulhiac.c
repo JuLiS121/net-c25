@@ -83,19 +83,28 @@ bool test_has_half_edge(void) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g, i, j) == ENDPOINT) {
         direction d = game_get_piece_orientation(g, i, j);
-        if (!game_has_half_edge(g, i, j, d)) return false;
+        if (!game_has_half_edge(g, i, j, d)) {
+          game_delete(g);
+          return false;
+        }
       } else if (game_get_piece_shape(g, i, j) == (SEGMENT || CORNER)) {
         int cpt = 0;
         for (direction d = 0; d < NB_DIRS; d++) {
           if (game_has_half_edge(g, i, j, d)) cpt++;
         }
-        if (cpt != 2) return false;
+        if (cpt != 2) {
+          game_delete(g);
+          return false;
+        }
       } else if (game_get_piece_shape(g, i, j) == TEE) {
         int cpt = 0;
         for (direction d = 0; d < NB_DIRS; d++) {
           if (game_has_half_edge(g, i, j, d)) cpt++;
         }
-        if (cpt != 3) return false;
+        if (cpt != 3) {
+          game_delete(g);
+          return false;
+        }
       }
     }
   }
