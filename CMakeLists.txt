@@ -53,4 +53,4 @@ target_link_libraries(game_test_yomounier game)
 target_link_libraries(game_test_jpaulhiac game)
 target_link_libraries(game_test_jselmani game)
 
-add_library(game game.c game_aux.c)
+add_library(game game.c game_aux.c game_ext.c)
