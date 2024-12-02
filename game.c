@@ -32,6 +32,7 @@ struct game_s *create_game(void) {
   }
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   if (state->tab == NULL) {
+    free(state);
     fprintf(stderr, "Allocation error\n");
     exit(EXIT_FAILURE);
   }
@@ -40,6 +41,9 @@ struct game_s *create_game(void) {
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
     if (state->tab[i] == NULL) {
+      for(uint j = 0; j < i; j++)free(state->tab[j]);
+      free(state->tab);
+      free(state);
       fprintf(stderr, "Allocation error\n");
       exit(EXIT_FAILURE);
     }
