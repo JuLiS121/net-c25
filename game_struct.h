@@ -15,6 +15,7 @@ struct game_s {
                 // de tableau
   int hauteur;  // Hauteur de la grille
   int largeur;  // Largeur de la grille
+  bool wrapping;  // Booléen indiquant si le jeu est en wrapping ou non
 };
 
 #endif /*__GAME_STRUCT_H__*/
