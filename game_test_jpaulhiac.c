@@ -61,11 +61,13 @@ bool test_won(void) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_default();
   if (game_won(g)) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_new_empty();
   if (!game_won(g)) {
     game_delete(g);
@@ -123,11 +125,13 @@ bool test_is_well_paired(void) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_default();
   if (game_is_well_paired(g)) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_new_empty();
   if (!game_is_well_paired(g)) {
     game_delete(g);
@@ -151,11 +155,13 @@ bool test_is_connected(void) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_default();
   if (game_is_connected(g)) {
     game_delete(g);
     return false;
   }
+  game_delete(g);
   g = game_new_empty();
   if (!game_is_connected(g)) {
     game_delete(g);
