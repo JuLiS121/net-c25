@@ -36,8 +36,8 @@ struct game_s *create_game(uint h, uint w) {
       exit(EXIT_FAILURE);
     }
   }
-  state->hauteur = h;
-  state->largeur = w;
+  state->height = h;
+  state->width = w;
   return state;
 }
 
@@ -90,12 +90,12 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 
 uint game_nb_rows(cgame g) {
   valid_game(g);
-  return g->hauteur;
+  return g->height;
 }
 
 uint game_nb_cols(cgame g) {
   valid_game(g);
-  return g->largeur;
+  return g->width;
 }
 
 bool game_is_wrapping(cgame g) {
