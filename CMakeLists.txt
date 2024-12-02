@@ -17,6 +17,7 @@ add_executable(game_text game_text.c)
 add_executable(game_test_yomounier game_test_yomounier.c)
 add_executable(game_test_jselmani game_test_jselmani.c)
 add_executable(game_test_jpaulhiac game_test_jpaulhiac.c)
+add_executable(game_test_v2 game_test_v2.c)
 
 
 add_test(test_yomounier_dummy ./game_test_yomounier dummy)
