@@ -9,14 +9,14 @@
 #include "game_struct.h"
 
 // Regarde si le jeu existe
-void valid_game(cgame g) {
+void valid_game_v2(cgame g) {
   if (g == NULL) {
     fprintf(stderr, "Invalid game argument\n");
     exit(EXIT_FAILURE);
   }
 }
 
-struct game_s *create_game(uint h, uint w) {
+struct game_s *create_game_v2(uint h, uint w) {
   struct game_s *state = malloc(sizeof(struct game_s));
   if (state == NULL) {
     fprintf(stderr, "Allocation error\n");
@@ -45,7 +45,7 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   piece default_piece;
   uint index = 0;
-  struct game_s *state = create_game(nb_rows, nb_cols);
+  struct game_s *state = create_game_v2(nb_rows, nb_cols);
 
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
@@ -75,7 +75,7 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   default_piece.shape = EMPTY;
   default_piece.direction = NORTH;  // Initialisation des pièces de game (ici
                                     // EMPTY et NORTH car game_new_empty)
-  struct game_s *state = create_game(nb_rows, nb_cols);
+  struct game_s *state = create_game_v2(nb_rows, nb_cols);
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
@@ -89,17 +89,17 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
 }
 
 uint game_nb_rows(cgame g) {
-  valid_game(g);
+  valid_game_v2(g);
   return g->height;
 }
 
 uint game_nb_cols(cgame g) {
-  valid_game(g);
+  valid_game_v2(g);
   return g->width;
 }
 
 bool game_is_wrapping(cgame g) {
-  valid_game(g);
+  valid_game_v2(g);
   return g->wrapping;
 }
 
