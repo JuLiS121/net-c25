@@ -16,7 +16,9 @@ void valid_game_v2(cgame g) {
   }
 }
 
-struct game_s *create_game_v2(uint h, uint w) {
+// Créer et alloue un jeu avec h lignes et w colonnes, is_wrapping indique si le
+// jeu doit connecter les bords opposés
+struct game_s *create_game_v2(uint h, uint w, bool is_wrapping) {
   struct game_s *state = malloc(sizeof(struct game_s));
   if (state == NULL) {
     fprintf(stderr, "Allocation error\n");
@@ -38,14 +40,19 @@ struct game_s *create_game_v2(uint h, uint w) {
   }
   state->height = h;
   state->width = w;
+  state->wrapping = is_wrapping;
   return state;
 }
 
+// Créer un jeu où les cases cherchent leurs paramètres à partir des tableaux
+// shapes et orientations (si ils sont vides, on utilise les paramètres par
+// défaut NORTH et EMPTY) en spécifiant le nombre de colonnes, de lignes et si
+// le jeu et "wrapping"
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   piece default_piece;
   uint index = 0;
-  struct game_s *state = create_game_v2(nb_rows, nb_cols);
+  struct game_s *state = create_game_v2(nb_rows, nb_cols, wrapping);
 
   for (uint i = 0; i < nb_rows; i++) {
     for (uint j = 0; j < nb_cols; j++) {
@@ -66,16 +73,17 @@ game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
       state->tab[i][j] = default_piece;
     }
   }
-  state->wrapping = wrapping;
   return state;
 }
 
+// Créer un jeu où toutes les cases ont pour paramètres EMPTY et NORTH en
+// spécifiant le nombre de colonnes, de lignes et si le jeu et "wrapping"
 game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
   piece default_piece;
   default_piece.shape = EMPTY;
   default_piece.direction = NORTH;  // Initialisation des pièces de game (ici
                                     // EMPTY et NORTH car game_new_empty)
-  struct game_s *state = create_game_v2(nb_rows, nb_cols);
+  struct game_s *state = create_game_v2(nb_rows, nb_cols, wrapping);
 
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     for (uint j = 0; j < DEFAULT_SIZE; j++) {
@@ -84,25 +92,29 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
       // chaque piece dans le tableau
     }
   }
-  state->wrapping = wrapping;
   return state;
 }
 
+// Retourne le nombre de lignes du jeu g
 uint game_nb_rows(cgame g) {
   valid_game_v2(g);
   return g->height;
 }
 
+// Retourne le nombre de colonnes du jeu g
 uint game_nb_cols(cgame g) {
   valid_game_v2(g);
   return g->width;
 }
 
+// Vérifie si le jeu g est wrapping
 bool game_is_wrapping(cgame g) {
   valid_game_v2(g);
   return g->wrapping;
 }
 
+// Annule les derniers coups joués
 void game_undo(game g) {}
 
+// Rejoue les derniers coups annulés
 void game_redo(game g) {}
