@@ -227,6 +227,8 @@ bool game_has_half_edge(cgame g, uint i, uint j, direction d) {
   } else if (piece_shape == TEE) {
     return (d == piece_dir || d == (piece_dir + 1) % 4 ||
             d == (piece_dir + 3) % 4);
+  } else if (piece_shape == CROSS) {
+    return true;
   }
 
   return false;
@@ -263,6 +265,9 @@ edge_status edge_connection(shape adjacent_shape, direction adjacent_direction,
       return MATCH;
     else
       return MISMATCH;
+  }
+  if (adjacent_shape == CROSS) {
+    return MATCH;
   }
   if (adjacent_shape == EMPTY) {
     return MISMATCH;
@@ -334,9 +339,27 @@ bool game_is_well_paired(cgame g) {
 bool game_is_connected(cgame g) {
   valid_game_aux(g);
   if (!game_is_well_paired(g)) return false;
-  bool connected[DEFAULT_SIZE][DEFAULT_SIZE] = {false};  // A modif
-  // On créer un tableau de booléen qui va nous servir pour savoir si une case
-  // est connectée au reste du jeu
+  bool **connected = (bool **)malloc(g->height * sizeof(bool *));
+  if (connected == NULL) {
+    fprintf(stderr, "Allocation error\n");
+    exit(EXIT_FAILURE);
+  }
+  for (uint i = 0; i < g->height; i++) {
+    connected[i] = (bool *)malloc(g->width * sizeof(bool));
+    if (connected[i] == NULL) {
+      for (uint k = 0; k < i; k++) {
+        free(connected[k]);
+      }
+      free(connected);
+      fprintf(stderr, "Allocation error\n");
+      exit(EXIT_FAILURE);
+    }
+    for (uint j = 0; j < g->width; j++) {
+      connected[i][j] = false;
+    }
+  }
+  // On créer un tableau de booléen en 2D qui va nous servir pour savoir si une
+  // case est connectée au reste du jeu
   connected[0][0] = true;
   bool search = true;  // Cette variable sert à gerer la boucle while
   uint i_next, j_next;
