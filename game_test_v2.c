@@ -7,6 +7,53 @@
 #include "game_aux.h"
 #include "game_ext.h"
 
+bool test_game_new_ext() {
+  game g1 = game_new_ext(2, 3, NULL, NULL, false);
+  if (game_nb_rows(g1) != 2 || game_nb_cols(g1) != 3 || game_is_wrapping(g1)) {
+    game_delete(g1);
+    return false;
+  }
+  
+  for (uint i = 0; i < 2; i++) {
+    for (uint j = 0; j < 3; j++) {
+      if (game_get_piece_shape(g1, i, j) != EMPTY || 
+          game_get_piece_orientation(g1, i, j) != NORTH) {
+        game_delete(g1);
+        return false;
+      }
+    }
+  }
+  game_delete(g1);
+
+  uint size = 2 * 3; 
+  shape shapes[size];
+  direction directions[size];
+  for (uint i = 0; i < size; i++) {
+    shapes[i] = CORNER;
+    directions[i] = SOUTH;
+  }
+
+  game g2 = game_new_ext(2, 3, shapes, directions, true);
+  if (game_nb_rows(g2) != 2 || game_nb_cols(g2) != 3 || !game_is_wrapping(g2)) {
+    game_delete(g2);
+    return false;
+  }
+
+  for (uint i = 0; i < 2; i++) {
+    for (uint j = 0; j < 3; j++) {
+      if (game_get_piece_shape(g2, i, j) != CORNER || 
+          game_get_piece_orientation(g2, i, j) != SOUTH) {
+        game_delete(g2);
+        return false;
+      }
+    }
+  }
+  game_delete(g2);
+
+  return true;
+}
+
+
 bool test_nb_rows() {
   game g1 = game_new_ext(5, 7, NULL, NULL, false);
   if(!g1)return false;
@@ -80,6 +127,9 @@ int main(int argc, char* argv[]) {
     usage(argc, argv);
   }
   bool ok = false;
+  if(strcmp(argv[1] , "game_new_ext") == 0){
+    ok = test_game_new_ext();
+  }
   if(strcmp(argv[1] , "nb_rows") == 0){
     ok = test_nb_rows();
   }
