@@ -246,7 +246,7 @@ bool test_game_get_ajacent_square() {
 
   uint i_next, j_next;
 
-  /*if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
+  if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
     game_delete(g);
     return false;
   }
@@ -302,7 +302,7 @@ bool test_game_get_ajacent_square() {
       i_next != 2 || j_next != 1) {
     game_delete(g);
     return false;
-  }*/
+  }
 
   game_delete(g);
   g = wrapping_2_by_2_game();
