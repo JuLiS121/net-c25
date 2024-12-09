@@ -3,6 +3,7 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 
 void print(void) {
   printf("press 'c <i, j>' to rotate piece clockwise in square (i,j)\n");
@@ -54,6 +55,14 @@ int main(void) {
         game_print(g);
         continue;
       }
+    } else if (command == 'r') {
+      printf("action: redo\n");
+      game_redo(g);
+      continue;
+    } else if (command == 'z') {
+      printf("action: undo\n");
+      game_undo(g);
+      continue;
     }
 
     else {
