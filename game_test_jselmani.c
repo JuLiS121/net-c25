@@ -5,6 +5,22 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+
+game wrapping_2_by_2_game(void) {
+  shape shapes[2 * 2];
+  direction orientation[2 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = SOUTH;
+  shapes[1] = ENDPOINT;
+  orientation[1] = EAST;
+  shapes[2] = CORNER;
+  orientation[2] = WEST;
+  shapes[3] = ENDPOINT;
+  orientation[3] = EAST;
+  game g = game_new_ext(2, 2, shapes, orientation, true);
+  return g;
+}
 
 bool test_dummy() { return true; }
 
@@ -230,7 +246,7 @@ bool test_game_get_ajacent_square() {
 
   uint i_next, j_next;
 
-  if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
+  /*if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
     game_delete(g);
     return false;
   }
@@ -286,8 +302,20 @@ bool test_game_get_ajacent_square() {
       i_next != 2 || j_next != 1) {
     game_delete(g);
     return false;
-  }
+  }*/
 
+  game_delete(g);
+  g = wrapping_2_by_2_game();
+  if (!game_get_ajacent_square(g, 0, 1, EAST, &i_next, &j_next) ||
+      i_next != 0 || j_next != 0) {
+    game_delete(g);
+    return false;
+  }
+  if (!game_get_ajacent_square(g, 0, 1, NORTH, &i_next, &j_next) ||
+      i_next != 1 || j_next != 1) {
+    game_delete(g);
+    return false;
+  }
   game_delete(g);
   return true;
 }

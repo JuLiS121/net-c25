@@ -205,8 +205,20 @@ bool game_get_ajacent_square(cgame g, uint i, uint j, direction d,
     *pi_next = i;
     *pj_next = j - 1;
   }
-  return (*pi_next < g->height && *pj_next < g->width && *pi_next >= 0 &&
-          *pj_next >= 0);
+  if (g->wrapping == false) {
+    return (*pi_next < g->height && *pj_next < g->width && *pi_next >= 0 &&
+            *pj_next >= 0);
+  } else {
+    if (i == 0 && d == NORTH)
+      *pi_next = g->height - 1;
+    else if (i + 1 == g->height && d == SOUTH)
+      *pi_next = 0;
+    if (j == 0 && d == WEST)
+      *pj_next = g->width - 1;
+    else if (j + 1 == g->width && d == EAST)
+      *pj_next = 0;
+  }
+  return true;
 }
 
 // Vérifie si la case (i,j) possède un half edge dans la direction d
