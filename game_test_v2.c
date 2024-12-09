@@ -7,12 +7,18 @@
 #include "game_aux.h"
 #include "game_ext.h"
 
-bool test_game_new_ext() {
-  game g1 = game_new_ext(2, 3, NULL, NULL, false);
-  if (game_nb_rows(g1) != 2 || game_nb_cols(g1) != 3 || game_is_wrapping(g1)) {
-    game_delete(g1);
+bool test_game(game g, uint i, uint j, bool is_wrapping){
+  if (!g) return false;
+  if (game_nb_rows(g) != i || game_nb_cols(g) != j || game_is_wrapping(g) != is_wrapping) {
+    game_delete(g);
     return false;
   }
+  return true;
+}
+
+bool test_game_new_ext() {
+  game g1 = game_new_ext(2, 3, NULL, NULL, false);
+  if (!test_game(g1, 2, 3, false))return false;
 
   for (uint i = 0; i < 2; i++) {
     for (uint j = 0; j < 3; j++) {
@@ -34,10 +40,7 @@ bool test_game_new_ext() {
   }
 
   game g2 = game_new_ext(2, 3, shapes, directions, true);
-  if (game_nb_rows(g2) != 2 || game_nb_cols(g2) != 3 || !game_is_wrapping(g2)) {
-    game_delete(g2);
-    return false;
-  }
+  if(!test_game(g2, 2, 3, true))return false;
 
   for (uint i = 0; i < 2; i++) {
     for (uint j = 0; j < 3; j++) {
@@ -55,11 +58,7 @@ bool test_game_new_ext() {
 
 bool test_game_new_empty_ext() {
   game g1 = game_new_empty_ext(2, 3, false);
-  if (game_nb_rows(g1) != 2 || game_nb_cols(g1) != 3 || game_is_wrapping(g1) ||
-      !g1) {
-    game_delete(g1);
-    return false;
-  }
+  if(!test_game(g1, 2, 3, false)) return false;
 
   for (uint i = 0; i < 2; i++) {
     for (uint j = 0; j < 3; j++) {
@@ -72,12 +71,7 @@ bool test_game_new_empty_ext() {
   }
 
   game g2 = game_new_empty_ext(2, 3, true);
-  if (game_nb_rows(g2) != 2 || game_nb_cols(g2) != 3 || !game_is_wrapping(g2) ||
-      !g2) {
-    game_delete(g1);
-    game_delete(g2);
-    return false;
-  }
+  if (!test_game(g2, 2, 3, true)) return false;
 
   for (uint i = 0; i < 2; i++) {
     for (uint j = 0; j < 3; j++) {
@@ -155,6 +149,49 @@ bool test_is_wrapping() {
   return true;
 }
 
+bool test_game_undo() {
+  game g1 = game_new_empty_ext(4, 4, false);
+  if (!test_game(g1, 4, 4, false)) return false;
+  
+  game_set_piece_shape(g1, 0, 0, CROSS);
+  game_set_piece_orientation(g1, 0, 0, SOUTH);
+  
+  direction initial_orientation = game_get_piece_orientation(g1, 0, 0);
+  game_play_move(g1, 0, 0, 1); 
+  
+  if (game_get_piece_orientation(g1, 0, 0) == initial_orientation) {
+    game_delete(g1);
+    return false;
+  }
+  
+  game_undo(g1);
+  bool success = (game_get_piece_orientation(g1, 0, 0) == initial_orientation);
+  
+  game_delete(g1);
+  if(!success) return false;
+
+  game g2 = game_new_empty_ext(4, 4, true);
+  if (!test_game(g2, 4, 4, true)) return false;
+  
+  game_set_piece_shape(g2, 0, 0, TEE);
+  game_set_piece_orientation(g2, 0, 0, EAST);
+  
+  initial_orientation = game_get_piece_orientation(g2, 0, 0);
+  game_play_move(g2, 0, 0, -1); 
+  
+  if (game_get_piece_orientation(g2, 0, 0) == initial_orientation) {
+    game_delete(g2);
+    return false;
+  }
+  
+  game_undo(g2);
+  success = (game_get_piece_orientation(g2, 0, 0) == initial_orientation);
+  
+  game_delete(g2);
+  return success;
+}
+
+
 void usage(int argc, char* argv[]) {
   fprintf(stderr, "Usage: %s <testname> [<...>]\n", argv[0]);
   exit(EXIT_FAILURE);
@@ -167,17 +204,16 @@ int main(int argc, char* argv[]) {
   bool ok = false;
   if (strcmp(argv[1], "game_new_ext") == 0) {
     ok = test_game_new_ext();
-  }
-  if (strcmp(argv[1], "game_new_empty_ext") == 0) {
+  } else if (strcmp(argv[1], "game_new_empty_ext") == 0) {
     ok = test_game_new_empty_ext();
-  }
-  if (strcmp(argv[1], "nb_rows") == 0) {
+  } else if (strcmp(argv[1], "nb_rows") == 0) {
     ok = test_nb_rows();
-  }
-  if (strcmp(argv[1], "nb_cols") == 0) {
+  } else if (strcmp(argv[1], "nb_cols") == 0) {
     ok = test_nb_cols();
   } else if (strcmp(argv[1], "is_wrapping") == 0) {
     ok = test_is_wrapping();
+  } else if (strcmp(argv[1], "game_undo") == 0) {
+  ok = test_game_undo();
   }
   if (ok) {
     fprintf(stderr, "Test %s returned succes!\n", argv[1]);
