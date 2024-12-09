@@ -57,4 +57,4 @@ target_link_libraries(game_test_jpaulhiac game)
 target_link_libraries(game_test_jselmani game)
 target_link_libraries(game_test_v2 game)
 
-add_library(game game.c game_aux.c game_ext.c)
+add_library(game game.c game_aux.c game_ext.c queue.c)
