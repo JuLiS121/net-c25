@@ -41,7 +41,7 @@ struct game_s *create_game(void) {
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
     if (state->tab[i] == NULL) {
-      for(uint j = 0; j < i; j++)free(state->tab[j]);
+      for (uint j = 0; j < i; j++) free(state->tab[j]);
       free(state->tab);
       free(state);
       fprintf(stderr, "Allocation error\n");
@@ -226,7 +226,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 // Vérifie si le jeu est gagnant
 bool game_won(cgame g) {
   valid_game(g);
-  return game_is_connected(g);
+  return game_is_connected(g) && game_is_well_paired(g);
 }
 
 // Transforme la direction de toutes les cases vers le nord

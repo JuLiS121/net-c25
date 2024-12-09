@@ -26,6 +26,7 @@ struct game_s *create_game_v2(uint h, uint w, bool is_wrapping) {
   }
   state->tab = malloc(h * sizeof(piece));
   if (state->tab == NULL) {
+    free(state);
     fprintf(stderr, "Allocation error\n");
     exit(EXIT_FAILURE);
   }
@@ -34,6 +35,9 @@ struct game_s *create_game_v2(uint h, uint w, bool is_wrapping) {
   for (uint i = 0; i < h; i++) {
     state->tab[i] = malloc(w * sizeof(piece));
     if (state->tab[i] == NULL) {
+      for (uint j = 0; j < i; j++) free(state->tab[j]);
+      free(state->tab);
+      free(state);
       fprintf(stderr, "Allocation error\n");
       exit(EXIT_FAILURE);
     }
@@ -85,8 +89,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
                                     // EMPTY et NORTH car game_new_empty)
   struct game_s *state = create_game_v2(nb_rows, nb_cols, wrapping);
 
-  for (uint i = 0; i < DEFAULT_SIZE; i++) {
-    for (uint j = 0; j < DEFAULT_SIZE; j++) {
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
       state->tab[i][j] = default_piece;
       // Attribution de la direction et la forme de
       // chaque piece dans le tableau
