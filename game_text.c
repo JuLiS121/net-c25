@@ -55,7 +55,7 @@ int main(void) {
         game_print(g);
         continue;
       }
-    } else if (command == 'r') {
+    } else if (command == 'y') {
       printf("action: redo\n");
       game_redo(g);
       continue;
