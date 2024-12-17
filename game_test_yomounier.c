@@ -17,18 +17,27 @@ bool test_new(void) {
   game g1 = game_new(NULL, NULL);
   game g2 = game_new_empty();
   if (!game_equal(g1, g2, false)) {
-    return false;
+    {
+      game_delete(g1);
+      game_delete(g2);
+      return false;
+    }
   }
   int size = DEFAULT_SIZE * DEFAULT_SIZE;
   shape shapes[size];
   for (int i = 0; i < size; i++) {
     shapes[i] = TEE;
   }
+  game_delete(g1);
   g1 = game_new(shapes, NULL);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_shape(g1, i, j) != TEE) {
-        return false;
+        {
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
       }
     }
   }
@@ -36,30 +45,45 @@ bool test_new(void) {
   for (int i = 0; i < size; i++) {
     directions[i] = WEST;
   }
+  game_delete(g1);
   g1 = game_new(NULL, directions);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_orientation(g1, i, j) != WEST) {
-        return false;
+        {
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
       }
     }
   }
+  game_delete(g1);
   g1 = game_new(shapes, directions);
   for (int i = 0; i < DEFAULT_SIZE; i++) {
     for (int j = 0; j < DEFAULT_SIZE; j++) {
       if (game_get_piece_orientation(g1, i, j) != WEST ||
           game_get_piece_shape(g1, i, j) != TEE) {
-        return false;
+        {
+          game_delete(g1);
+          game_delete(g2);
+          return false;
+        }
       }
     }
   }
+  game_delete(g1);
+  game_delete(g2);
   return true;
 }
 
 bool test_copy(void) {
   game g1 = game_default();
   game g2 = game_copy(g1);
-  return game_equal(g1, g2, false);
+  bool res = game_equal(g1, g2, false);
+  game_delete(g1);
+  game_delete(g2);
+  return res;
 }
 
 bool test_delete(void) {
@@ -78,8 +102,10 @@ bool test_get_shape(void) {
   }
   shapes[DEFAULT_SIZE + 1] = CORNER;
   game g = game_new(shapes, NULL);
-  return game_get_piece_shape(g, 1, 1) == CORNER &&
+  bool res = game_get_piece_shape(g, 1, 1) == CORNER &&
          game_get_piece_shape(g, 0, 0) == TEE;
+  game_delete(g);
+  return res;
 }
 
 bool test_get_orientation(void) {
@@ -90,8 +116,10 @@ bool test_get_orientation(void) {
   }
   directions[DEFAULT_SIZE + 1] = SOUTH;
   game g = game_new(NULL, directions);
-  return game_get_piece_orientation(g, 1, 1) == SOUTH &&
+  bool res = game_get_piece_orientation(g, 1, 1) == SOUTH &&
          game_get_piece_orientation(g, 0, 0) == EAST;
+  game_delete(g);
+  return res;
 }
 
 bool test_play_move(void) {
@@ -103,13 +131,17 @@ bool test_play_move(void) {
   game g = game_new(NULL, directions);
   game_play_move(g, 0, 0, 2);
   game_play_move(g, 1, 1, -3);
-  return game_get_piece_orientation(g, 0, 0) == WEST &&
+  bool res = game_get_piece_orientation(g, 0, 0) == WEST &&
          game_get_piece_orientation(g, 1, 1) == SOUTH;
+  game_delete(g);
+  return res;
 }
 
 bool test_game_default(void) {
   game g = game_default();
-  return g != NULL;
+  bool res = g != NULL;
+  game_delete(g);
+  return res;
 }
 
 int main(int argc, char* argv[]) {

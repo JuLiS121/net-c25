@@ -3,8 +3,6 @@ cmake_minimum_required(VERSION 3.10)
 project(GameText VERSION 1.0)
 enable_testing()
 
-enable_testing()
-
 link_directories(${CMAKE_SOURCE_DIR})
 
 set(CMAKE_C_STANDARD 99)
@@ -17,7 +15,7 @@ add_executable(game_text game_text.c)
 add_executable(game_test_yomounier game_test_yomounier.c)
 add_executable(game_test_jselmani game_test_jselmani.c)
 add_executable(game_test_jpaulhiac game_test_jpaulhiac.c)
-
+add_executable(game_test_v2 game_test_v2.c)
 
 add_test(test_yomounier_dummy ./game_test_yomounier dummy)
 add_test(test_yomounier_new ./game_test_yomounier new)
@@ -46,11 +44,16 @@ add_test(test_jpaulhiac_is_well_paired ./game_test_jpaulhiac is_well_paired)
 add_test(test_jpaulhiac_is_connected ./game_test_jpaulhiac is_connected)
 add_test(test_jpaulhiac_check_edge ./game_test_jpaulhiac check_edge)
 
+add_test(test_game_new_ext ./game_test_v2 game_new_ext)
+add_test(test_nb_rows ./game_test_v2 nb_rows)
+add_test(test_nb_cols ./game_test_v2 nb_cols)
+add_test(test_is_wrapping ./game_test_v2 is_wrapping)
 
 target_link_libraries(game_text PRIVATE game)
 
 target_link_libraries(game_test_yomounier game)
 target_link_libraries(game_test_jpaulhiac game)
 target_link_libraries(game_test_jselmani game)
+target_link_libraries(game_test_v2 game)
 
-add_library(game game.c game_aux.c)
+add_library(game queue.c game.c game_aux.c game_ext.c)

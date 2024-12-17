@@ -5,6 +5,7 @@
 
 #include "game_aux.h"
 #include "game_struct.h"
+#include "queue.h"
 
 // Regarde si le jeu existe
 void valid_game(cgame g) {
@@ -16,8 +17,8 @@ void valid_game(cgame g) {
 
 // Regarde si les coordonnees sont corectes (superieur à 0, inférieur à la
 // taille du jeu)
-void valid_coordinates(uint i, uint j) {
-  if (i > DEFAULT_SIZE || j > DEFAULT_SIZE || i < 0 || j < 0) {
+void valid_coordinates(cgame g, uint i, uint j) {
+  if (i > g->height || j > g->width || i < 0 || j < 0) {
     fprintf(stderr, "Invalid coordinates\n");
     exit(EXIT_FAILURE);
   }
@@ -32,6 +33,7 @@ struct game_s *create_game(void) {
   }
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   if (state->tab == NULL) {
+    free(state);
     fprintf(stderr, "Allocation error\n");
     exit(EXIT_FAILURE);
   }
@@ -40,6 +42,9 @@ struct game_s *create_game(void) {
   for (uint i = 0; i < DEFAULT_SIZE; i++) {
     state->tab[i] = malloc(DEFAULT_SIZE * sizeof(piece));
     if (state->tab[i] == NULL) {
+      for (uint j = 0; j < i; j++) free(state->tab[j]);
+      free(state->tab);
+      free(state);
       fprintf(stderr, "Allocation error\n");
       exit(EXIT_FAILURE);
     }
@@ -62,6 +67,8 @@ game game_new_empty(void) {
       // chaque piece dans le tableau
     }
   }
+  state->height = DEFAULT_SIZE;
+  state->width = DEFAULT_SIZE;
   return state;
 }
 
@@ -92,18 +99,20 @@ game game_new(shape *shapes, direction *orientations) {
       state->tab[i][j] = default_piece;
     }
   }
+  state->height = DEFAULT_SIZE;
+  state->width = DEFAULT_SIZE;
   return state;
 }
 
 // Duplique le jeu g dans un nouveau jeu
 game game_copy(cgame g) {
   valid_game(g);
-  shape s[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
-  direction d[DEFAULT_SIZE /*g->hauteur*/ * DEFAULT_SIZE /*g->largeur*/];
+  shape s[g->height * g->width];
+  direction d[g->height * g->width];
   int i = 0, k = 0;
-  while (i < DEFAULT_SIZE /*g->hauteur*/) {
+  while (i < g->height) {
     int j = 0;
-    while (j < DEFAULT_SIZE /*g->largeur*/) {
+    while (j < g->width) {
       s[k] = g->tab[i][j].shape;
       d[k] = g->tab[i][j].direction;
       j++;
@@ -119,14 +128,14 @@ game game_copy(cgame g) {
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   valid_game(g1);
   valid_game(g2);
-  /*if (g1->largeur != g2->largeur || g1->hauteur != g2->hauteur) {
+  if (g1->width != g2->width || g1->height != g2->height) {
     return false;
-  }*/
+  }
   if (!ignore_orientation) {
     int i = 0;
-    while (i < DEFAULT_SIZE /*g1->hauteur*/) {
+    while (i < g1->height) {
       int j = 0;
-      while (j < DEFAULT_SIZE /*g1->largeur*/) {
+      while (j < g1->width) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape ||
             g1->tab[i][j].direction != g2->tab[i][j].direction) {
           return false;
@@ -137,9 +146,9 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     }
   } else {
     int i = 0;
-    while (i < DEFAULT_SIZE /*g1->hauteur*/) {
+    while (i < g1->height) {
       int j = 0;
-      while (j < DEFAULT_SIZE /*g1->largeur*/) {
+      while (j < g1->width) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
           return false;
         }
@@ -155,7 +164,7 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 void game_delete(game g) {
   valid_game(g);
   int i = 0;
-  while (i < DEFAULT_SIZE) {
+  while (i < g->height) {
     free(g->tab[i]);
     i++;
   }
@@ -166,28 +175,28 @@ void game_delete(game g) {
 // Remplace la forme de la case aux coordonnées (i,j) par la forme s
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
   valid_game(g);
-  valid_coordinates(i, j);
+  valid_coordinates(g, i, j);
   g->tab[i][j].shape = s;
 }
 
 // Remplace la direction de la case aux coordonnées (i,j) par la direction o
 void game_set_piece_orientation(game g, uint i, uint j, direction o) {
   valid_game(g);
-  valid_coordinates(i, j);
+  valid_coordinates(g, i, j);
   g->tab[i][j].direction = o;
 }
 
 // Retourne la forme de la case aux coordonnées (i,j)
 shape game_get_piece_shape(cgame g, uint i, uint j) {
   valid_game(g);
-  valid_coordinates(i, j);
+  valid_coordinates(g, i, j);
   return g->tab[i][j].shape;
 }
 
 // Retourne la direction de la case aux coordonnées (i,j)
 direction game_get_piece_orientation(cgame g, uint i, uint j) {
   valid_game(g);
-  valid_coordinates(i, j);
+  valid_coordinates(g, i, j);
   return g->tab[i][j].direction;
 }
 
@@ -195,7 +204,12 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 // horaire si nb_quarter_turns est positif, anti-horaire si négatif)
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   valid_game(g);
-  valid_coordinates(i, j);
+  valid_coordinates(g, i, j);
+  played_move *data = malloc(sizeof(played_move));
+  data->i = i;
+  data->j = j;
+  data->nb_quarter_turns = nb_quarter_turns;
+  queue_push_tail(g->undo, data);
   direction new_dir = g->tab[i][j].direction;
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
   // de rotation
@@ -218,14 +232,14 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 // Vérifie si le jeu est gagnant
 bool game_won(cgame g) {
   valid_game(g);
-  return game_is_connected(g) && game_is_well_paired(g);
+  return game_is_connected(g);
 }
 
 // Transforme la direction de toutes les cases vers le nord
 void game_reset_orientation(game g) {
   valid_game(g);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->height; i++) {
+    for (int j = 0; j < g->width; j++) {
       g->tab[i][j].direction = NORTH;
     }
   }
@@ -234,8 +248,8 @@ void game_reset_orientation(game g) {
 // Mélange les directions de toutes les cases aléatoirement
 void game_shuffle_orientation(game g) {
   valid_game(g);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < g->height; i++) {
+    for (int j = 0; j < g->width; j++) {
       int rand_dir = rand() % 4;
       g->tab[i][j].direction = rand_dir;
     }
