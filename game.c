@@ -232,7 +232,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 // Vérifie si le jeu est gagnant
 bool game_won(cgame g) {
   valid_game(g);
-  return game_is_connected(g);
+  return game_is_connected(g) && game_is_well_paired(g);
 }
 
 // Transforme la direction de toutes les cases vers le nord
