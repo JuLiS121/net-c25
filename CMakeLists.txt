@@ -45,9 +45,12 @@ add_test(test_jpaulhiac_is_connected ./game_test_jpaulhiac is_connected)
 add_test(test_jpaulhiac_check_edge ./game_test_jpaulhiac check_edge)
 
 add_test(test_game_new_ext ./game_test_v2 game_new_ext)
+add_test(test_game_new_empty_ext ./game_test_v2 game_new_empty_ext)
 add_test(test_nb_rows ./game_test_v2 nb_rows)
 add_test(test_nb_cols ./game_test_v2 nb_cols)
 add_test(test_is_wrapping ./game_test_v2 is_wrapping)
+add_test(test_game_undo ./game_test_v2 game_undo)
+add_test(test_game_redo ./game_test_v2 game_redo)
 
 target_link_libraries(game_text PRIVATE game)
 
