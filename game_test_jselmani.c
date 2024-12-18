@@ -22,6 +22,52 @@ game wrapping_2_by_2_game(void) {
   return g;
 }
 
+game rectangle_2_by_4(void) {
+  shape shapes[4 * 2];
+  direction orientation[4 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = EAST;
+  shapes[1] = SEGMENT;
+  orientation[1] = EAST;
+  shapes[2] = SEGMENT;
+  orientation[2] = EAST;
+  shapes[3] = CORNER;
+  orientation[3] = SOUTH;
+  shapes[4] = CORNER;
+  orientation[4] = NORTH;
+  shapes[5] = SEGMENT;
+  orientation[5] = EAST;
+  shapes[6] = SEGMENT;
+  orientation[6] = EAST;
+  shapes[7] = CORNER;
+  orientation[7] = WEST;
+  game g = game_new_ext(2, 4, shapes, orientation, false);
+  return g;
+}
+
+game rectangle_4_by_2(void) {
+  shape shapes[4 * 2];
+  direction orientation[4 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = EAST;
+  shapes[1] = CORNER;
+  orientation[1] = SOUTH;
+  shapes[2] = SEGMENT;
+  orientation[2] = SOUTH;
+  shapes[3] = SEGMENT;
+  orientation[3] = SOUTH;
+  shapes[4] = SEGMENT;
+  orientation[4] = SOUTH;
+  shapes[5] = SEGMENT;
+  orientation[5] = SOUTH;
+  shapes[6] = CORNER;
+  orientation[6] = NORTH;
+  shapes[7] = CORNER;
+  orientation[7] = WEST;
+  game g = game_new_ext(4, 2, shapes, orientation, false);
+  return g;
+}
+
 bool test_dummy() { return true; }
 
 bool test_game_print() {
@@ -187,6 +233,7 @@ bool test_game_set_piece_shape() {
   game_set_piece_shape(g, 1, 3, CORNER);
   game_set_piece_shape(g, 2, 1, TEE);
   game_set_piece_shape(g, 2, 2, ENDPOINT);
+  game_set_piece_shape(g, 2, 3, CROSS);
 
   if (game_get_piece_shape(g, 1, 1) != EMPTY) {
     game_delete(g);
@@ -205,6 +252,10 @@ bool test_game_set_piece_shape() {
     return false;
   }
   if (game_get_piece_shape(g, 2, 2) != ENDPOINT) {
+    game_delete(g);
+    return false;
+  }
+  if (game_get_piece_shape(g, 2, 3) != CROSS) {
     game_delete(g);
     return false;
   }
@@ -245,7 +296,6 @@ bool test_game_get_ajacent_square() {
   if (!g) return false;
 
   uint i_next, j_next;
-
   if (game_get_ajacent_square(g, 0, 0, NORTH, &i_next, &j_next)) {
     game_delete(g);
     return false;

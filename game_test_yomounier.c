@@ -5,6 +5,68 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+
+game wrapping_2_by_2_game(void) {
+  shape shapes[2 * 2];
+  direction orientation[2 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = SOUTH;
+  shapes[1] = ENDPOINT;
+  orientation[1] = EAST;
+  shapes[2] = CORNER;
+  orientation[2] = WEST;
+  shapes[3] = ENDPOINT;
+  orientation[3] = EAST;
+  game g = game_new_ext(2, 2, shapes, orientation, true);
+  return g;
+}
+
+game rectangle_2_by_4(void) {
+  shape shapes[4 * 2];
+  direction orientation[4 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = EAST;
+  shapes[1] = SEGMENT;
+  orientation[1] = EAST;
+  shapes[2] = SEGMENT;
+  orientation[2] = EAST;
+  shapes[3] = CORNER;
+  orientation[3] = SOUTH;
+  shapes[4] = CORNER;
+  orientation[4] = NORTH;
+  shapes[5] = SEGMENT;
+  orientation[5] = EAST;
+  shapes[6] = SEGMENT;
+  orientation[6] = EAST;
+  shapes[7] = CORNER;
+  orientation[7] = WEST;
+  game g = game_new_ext(2, 4, shapes, orientation, false);
+  return g;
+}
+
+game rectangle_4_by_2(void) {
+  shape shapes[4 * 2];
+  direction orientation[4 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = EAST;
+  shapes[1] = CORNER;
+  orientation[1] = SOUTH;
+  shapes[2] = SEGMENT;
+  orientation[2] = SOUTH;
+  shapes[3] = SEGMENT;
+  orientation[3] = SOUTH;
+  shapes[4] = SEGMENT;
+  orientation[4] = SOUTH;
+  shapes[5] = SEGMENT;
+  orientation[5] = SOUTH;
+  shapes[6] = CORNER;
+  orientation[6] = NORTH;
+  shapes[7] = CORNER;
+  orientation[7] = WEST;
+  game g = game_new_ext(4, 2, shapes, orientation, false);
+  return g;
+}
 
 bool test_dummy(void) { return true; }
 
@@ -103,7 +165,7 @@ bool test_get_shape(void) {
   shapes[DEFAULT_SIZE + 1] = CORNER;
   game g = game_new(shapes, NULL);
   bool res = game_get_piece_shape(g, 1, 1) == CORNER &&
-         game_get_piece_shape(g, 0, 0) == TEE;
+             game_get_piece_shape(g, 0, 0) == TEE;
   game_delete(g);
   return res;
 }
@@ -117,7 +179,7 @@ bool test_get_orientation(void) {
   directions[DEFAULT_SIZE + 1] = SOUTH;
   game g = game_new(NULL, directions);
   bool res = game_get_piece_orientation(g, 1, 1) == SOUTH &&
-         game_get_piece_orientation(g, 0, 0) == EAST;
+             game_get_piece_orientation(g, 0, 0) == EAST;
   game_delete(g);
   return res;
 }
@@ -132,7 +194,7 @@ bool test_play_move(void) {
   game_play_move(g, 0, 0, 2);
   game_play_move(g, 1, 1, -3);
   bool res = game_get_piece_orientation(g, 0, 0) == WEST &&
-         game_get_piece_orientation(g, 1, 1) == SOUTH;
+             game_get_piece_orientation(g, 1, 1) == SOUTH;
   game_delete(g);
   return res;
 }

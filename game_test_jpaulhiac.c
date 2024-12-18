@@ -5,6 +5,68 @@
 
 #include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
+
+game wrapping_2_by_2_game(void) {
+  shape shapes[2 * 2];
+  direction orientation[2 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = SOUTH;
+  shapes[1] = ENDPOINT;
+  orientation[1] = EAST;
+  shapes[2] = CORNER;
+  orientation[2] = WEST;
+  shapes[3] = ENDPOINT;
+  orientation[3] = EAST;
+  game g = game_new_ext(2, 2, shapes, orientation, true);
+  return g;
+}
+
+game rectangle_2_by_4(void) {
+  shape shapes[4 * 2];
+  direction orientation[4 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = EAST;
+  shapes[1] = SEGMENT;
+  orientation[1] = EAST;
+  shapes[2] = SEGMENT;
+  orientation[2] = EAST;
+  shapes[3] = CORNER;
+  orientation[3] = SOUTH;
+  shapes[4] = CORNER;
+  orientation[4] = NORTH;
+  shapes[5] = SEGMENT;
+  orientation[5] = EAST;
+  shapes[6] = SEGMENT;
+  orientation[6] = EAST;
+  shapes[7] = CORNER;
+  orientation[7] = WEST;
+  game g = game_new_ext(2, 4, shapes, orientation, false);
+  return g;
+}
+
+game rectangle_4_by_2(void) {
+  shape shapes[4 * 2];
+  direction orientation[4 * 2];
+  shapes[0] = CORNER;
+  orientation[0] = EAST;
+  shapes[1] = CORNER;
+  orientation[1] = SOUTH;
+  shapes[2] = SEGMENT;
+  orientation[2] = SOUTH;
+  shapes[3] = SEGMENT;
+  orientation[3] = SOUTH;
+  shapes[4] = SEGMENT;
+  orientation[4] = SOUTH;
+  shapes[5] = SEGMENT;
+  orientation[5] = SOUTH;
+  shapes[6] = CORNER;
+  orientation[6] = NORTH;
+  shapes[7] = CORNER;
+  orientation[7] = WEST;
+  game g = game_new_ext(4, 2, shapes, orientation, false);
+  return g;
+}
 
 bool test_dummy(void) { return true; }
 
@@ -74,6 +136,24 @@ bool test_won(void) {
     return false;
   }
   game_delete(g);
+  g = rectangle_2_by_4();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = rectangle_4_by_2();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = wrapping_2_by_2_game();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
   return true;
 }
 
@@ -102,6 +182,15 @@ bool test_has_half_edge(void) {
           if (game_has_half_edge(g, i, j, d)) cpt++;
         }
         if (cpt != 3) {
+          game_delete(g);
+          return false;
+        }
+      } else if (game_get_piece_shape(g, i, j) == CROSS) {
+        int cpt = 0;
+        for (direction d = 0; d < NB_DIRS; d++) {
+          if (game_has_half_edge(g, i, j, d)) cpt++;
+        }
+        if (cpt != 4) {
           game_delete(g);
           return false;
         }
@@ -147,6 +236,24 @@ bool test_is_well_paired(void) {
     return false;
   }
   game_delete(g);
+  g = rectangle_2_by_4();
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = rectangle_4_by_2();
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = wrapping_2_by_2_game();
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
   return true;
 }
 
@@ -173,6 +280,24 @@ bool test_is_connected(void) {
   game_delete(g);
   g = game_new_empty();
   if (!game_is_connected(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = rectangle_2_by_4();
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = rectangle_4_by_2();
+  if (!game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = wrapping_2_by_2_game();
+  if (!game_is_well_paired(g)) {
     game_delete(g);
     return false;
   }
