@@ -22,6 +22,21 @@ game wrapping_2_by_2_game(void) {
   return g;
 }
 
+game wrapping_cross(void) {
+  shape shapes[2 * 2];
+  direction orientation[2 * 2];
+  shapes[0] = CROSS;
+  orientation[0] = SOUTH;
+  shapes[1] = CROSS;
+  orientation[1] = EAST;
+  shapes[2] = CROSS;
+  orientation[2] = WEST;
+  shapes[3] = CROSS;
+  orientation[3] = EAST;
+  game g = game_new_ext(2, 2, shapes, orientation, true);
+  return g;
+}
+
 game rectangle_2_by_4(void) {
   shape shapes[4 * 2];
   direction orientation[4 * 2];
@@ -72,8 +87,8 @@ bool test_dummy(void) { return true; }
 
 bool test_new_empty(void) {
   game g = game_new_empty();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < game_nb_rows(g); i++) {
+    for (int j = 0; j < game_nb_cols(g); j++) {
       if (game_get_piece_orientation(g, i, j) != NORTH) return false;
       if (game_get_piece_shape(g, i, j) != EMPTY) return false;
     }
@@ -105,8 +120,8 @@ bool test_won(void) {
     game_delete(g);
     return false;
   }
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < game_nb_rows(g); i++) {
+    for (int j = 0; j < game_nb_cols(g); j++) {
       for (direction d = 0; d < NB_DIRS; d++) {
         if (game_check_edge(g, i, j, d) == MISMATCH) {
           game_delete(g);
@@ -154,13 +169,20 @@ bool test_won(void) {
     return false;
   }
   game_delete(g);
+  g = wrapping_cross();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
   return true;
 }
 
 bool test_has_half_edge(void) {
   game g = game_default();
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  game_set_piece_shape(g, 1, 1, CROSS);
+  for (int i = 0; i < game_nb_rows(g); i++) {
+    for (int j = 0; j < game_nb_cols(g); j++) {
       if (game_get_piece_shape(g, i, j) == ENDPOINT) {
         direction d = game_get_piece_orientation(g, i, j);
         if (!game_has_half_edge(g, i, j, d)) {
@@ -254,6 +276,12 @@ bool test_is_well_paired(void) {
     return false;
   }
   game_delete(g);
+  g = wrapping_cross();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
   return true;
 }
 
@@ -302,14 +330,20 @@ bool test_is_connected(void) {
     return false;
   }
   game_delete(g);
+  g = wrapping_cross();
+  if (!game_won(g)) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
   return true;
 }
 
 bool test_check_edge(void) {
   game g = game_default();
   uint i_ad, j_ad;
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < game_nb_rows(g); i++) {
+    for (int j = 0; j < game_nb_cols(g); j++) {
       for (direction d = 0; d < NB_DIRS; d++) {
         if (game_has_half_edge(g, i, j, d) &&
             game_get_ajacent_square(g, i, j, d, &i_ad, &j_ad)) {

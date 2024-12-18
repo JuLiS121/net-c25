@@ -22,6 +22,21 @@ game wrapping_2_by_2_game(void) {
   return g;
 }
 
+game wrapping_cross(void) {
+  shape shapes[2 * 2];
+  direction orientation[2 * 2];
+  shapes[0] = CROSS;
+  orientation[0] = SOUTH;
+  shapes[1] = CROSS;
+  orientation[1] = EAST;
+  shapes[2] = CROSS;
+  orientation[2] = WEST;
+  shapes[3] = CROSS;
+  orientation[3] = EAST;
+  game g = game_new_ext(2, 2, shapes, orientation, true);
+  return g;
+}
+
 game rectangle_2_by_4(void) {
   shape shapes[4 * 2];
   direction orientation[4 * 2];
@@ -85,15 +100,15 @@ bool test_new(void) {
       return false;
     }
   }
-  int size = DEFAULT_SIZE * DEFAULT_SIZE;
+  int size = game_nb_cols(g1) * game_nb_cols(g1);
   shape shapes[size];
   for (int i = 0; i < size; i++) {
     shapes[i] = TEE;
   }
   game_delete(g1);
   g1 = game_new(shapes, NULL);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < game_nb_rows(g1); i++) {
+    for (int j = 0; j < game_nb_cols(g1); j++) {
       if (game_get_piece_shape(g1, i, j) != TEE) {
         {
           game_delete(g1);
@@ -109,8 +124,8 @@ bool test_new(void) {
   }
   game_delete(g1);
   g1 = game_new(NULL, directions);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < game_nb_rows(g1); i++) {
+    for (int j = 0; j < game_nb_cols(g1); j++) {
       if (game_get_piece_orientation(g1, i, j) != WEST) {
         {
           game_delete(g1);
@@ -122,8 +137,8 @@ bool test_new(void) {
   }
   game_delete(g1);
   g1 = game_new(shapes, directions);
-  for (int i = 0; i < DEFAULT_SIZE; i++) {
-    for (int j = 0; j < DEFAULT_SIZE; j++) {
+  for (int i = 0; i < game_nb_rows(g1); i++) {
+    for (int j = 0; j < game_nb_cols(g1); j++) {
       if (game_get_piece_orientation(g1, i, j) != WEST ||
           game_get_piece_shape(g1, i, j) != TEE) {
         {

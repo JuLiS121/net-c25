@@ -22,6 +22,21 @@ game wrapping_2_by_2_game(void) {
   return g;
 }
 
+game wrapping_cross(void) {
+  shape shapes[2 * 2];
+  direction orientation[2 * 2];
+  shapes[0] = CROSS;
+  orientation[0] = SOUTH;
+  shapes[1] = CROSS;
+  orientation[1] = EAST;
+  shapes[2] = CROSS;
+  orientation[2] = WEST;
+  shapes[3] = CROSS;
+  orientation[3] = EAST;
+  game g = game_new_ext(2, 2, shapes, orientation, true);
+  return g;
+}
+
 game rectangle_2_by_4(void) {
   shape shapes[4 * 2];
   direction orientation[4 * 2];
@@ -204,17 +219,17 @@ bool test_game_reset_orientation() {
   game g = game_new_empty();
   if (!g) return false;
 
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-    game_set_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE,
+  for (int i = 0; i < game_nb_rows(g) * game_nb_cols(g); i++) {
+    game_set_piece_orientation(g, i / game_nb_rows(g), i % game_nb_cols(g),
                                rand() % NB_DIRS);
   }
 
   game_reset_orientation(g);
 
   bool are_all_north = true;
-  for (int i = 0; i < DEFAULT_SIZE * DEFAULT_SIZE; i++) {
-    if (game_get_piece_orientation(g, i / DEFAULT_SIZE, i % DEFAULT_SIZE) !=
-        NORTH) {
+  for (int i = 0; i < game_nb_rows(g) * game_nb_cols(g); i++) {
+    if (game_get_piece_orientation(g, i / game_nb_rows(g),
+                                   i % game_nb_cols(g)) != NORTH) {
       are_all_north = false;
       break;
     }
@@ -261,24 +276,25 @@ bool test_game_set_piece_shape() {
   }
 
   game_set_piece_shape(g, 0, 0, CORNER);
-  game_set_piece_shape(g, 0, DEFAULT_SIZE - 1, CORNER);
-  game_set_piece_shape(g, DEFAULT_SIZE - 1, 0, CORNER);
-  game_set_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, CORNER);
+  game_set_piece_shape(g, 0, game_nb_cols(g) - 1, CORNER);
+  game_set_piece_shape(g, game_nb_rows(g) - 1, 0, CORNER);
+  game_set_piece_shape(g, game_nb_rows(g) - 1, game_nb_cols(g) - 1, CORNER);
   game_set_piece_shape(g, 2, 2, TEE);
 
   if (game_get_piece_shape(g, 0, 0) != CORNER) {
     game_delete(g);
     return false;
   }
-  if (game_get_piece_shape(g, 0, DEFAULT_SIZE - 1) != CORNER) {
+  if (game_get_piece_shape(g, 0, game_nb_cols(g) - 1) != CORNER) {
     game_delete(g);
     return false;
   }
-  if (game_get_piece_shape(g, DEFAULT_SIZE - 1, 0) != CORNER) {
+  if (game_get_piece_shape(g, game_nb_rows(g) - 1, 0) != CORNER) {
     game_delete(g);
     return false;
   }
-  if (game_get_piece_shape(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1) != CORNER) {
+  if (game_get_piece_shape(g, game_nb_rows(g) - 1, game_nb_cols(g) - 1) !=
+      CORNER) {
     game_delete(g);
     return false;
   }
@@ -304,30 +320,32 @@ bool test_game_get_ajacent_square() {
     game_delete(g);
     return false;
   }
-  if (game_get_ajacent_square(g, 0, DEFAULT_SIZE - 1, NORTH, &i_next,
+  if (game_get_ajacent_square(g, 0, game_nb_cols(g) - 1, NORTH, &i_next,
                               &j_next)) {
     game_delete(g);
     return false;
   }
-  if (game_get_ajacent_square(g, 0, DEFAULT_SIZE - 1, EAST, &i_next, &j_next)) {
-    game_delete(g);
-    return false;
-  }
-  if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, 0, SOUTH, &i_next,
+  if (game_get_ajacent_square(g, 0, game_nb_cols(g) - 1, EAST, &i_next,
                               &j_next)) {
     game_delete(g);
     return false;
   }
-  if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, 0, WEST, &i_next, &j_next)) {
+  if (game_get_ajacent_square(g, game_nb_rows(g) - 1, 0, SOUTH, &i_next,
+                              &j_next)) {
     game_delete(g);
     return false;
   }
-  if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, SOUTH,
-                              &i_next, &j_next)) {
+  if (game_get_ajacent_square(g, game_nb_rows(g) - 1, 0, WEST, &i_next,
+                              &j_next)) {
     game_delete(g);
     return false;
   }
-  if (game_get_ajacent_square(g, DEFAULT_SIZE - 1, DEFAULT_SIZE - 1, EAST,
+  if (game_get_ajacent_square(g, game_nb_rows(g) - 1, game_nb_cols(g) - 1,
+                              SOUTH, &i_next, &j_next)) {
+    game_delete(g);
+    return false;
+  }
+  if (game_get_ajacent_square(g, game_nb_rows(g) - 1, game_nb_cols(g) - 1, EAST,
                               &i_next, &j_next)) {
     game_delete(g);
     return false;
@@ -356,6 +374,18 @@ bool test_game_get_ajacent_square() {
 
   game_delete(g);
   g = wrapping_2_by_2_game();
+  if (!game_get_ajacent_square(g, 0, 1, EAST, &i_next, &j_next) ||
+      i_next != 0 || j_next != 0) {
+    game_delete(g);
+    return false;
+  }
+  if (!game_get_ajacent_square(g, 0, 1, NORTH, &i_next, &j_next) ||
+      i_next != 1 || j_next != 1) {
+    game_delete(g);
+    return false;
+  }
+  game_delete(g);
+  g = wrapping_cross();
   if (!game_get_ajacent_square(g, 0, 1, EAST, &i_next, &j_next) ||
       i_next != 0 || j_next != 0) {
     game_delete(g);
