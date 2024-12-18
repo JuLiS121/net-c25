@@ -7,8 +7,8 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
-#include "queue.h"
 #include "queue.c"
+#include "queue.h"
 
 // Regarde si le jeu existe
 void valid_game_v2(cgame g) {
@@ -138,8 +138,7 @@ void game_redo(game g) {
   valid_game_v2(g);
   if (!queue_is_empty(g->redo)) {
     played_move *last_move = g->redo->tail->data;
-    game_play_move(g, last_move->i, last_move->j,
-                   last_move->nb_quarter_turns);
+    game_play_move(g, last_move->i, last_move->j, last_move->nb_quarter_turns);
     queue_pop_tail(g->redo);
   }
 }

@@ -401,11 +401,16 @@ bool game_is_connected(cgame g) {
   // regarde alors toutes les cases avec une double boucle for et si une case
   // non-vide n'est pas connecté c'est que le jeu n'est pas connecté et la
   // fonction renvoie false
+  bool res = true;
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
       if (game_get_piece_shape(g, i, j) != EMPTY && connected[i][j] == false)
-        return false;
+        res = false;
     }
   }
-  return true;
+  for (uint i = 0; i < g->height; i++) {
+    free(connected[i]);
+  }
+  free(connected);
+  return res;
 }
