@@ -125,6 +125,7 @@ bool game_is_wrapping(cgame g) {
 void game_undo(game g) {
   valid_game_v2(g);
   if (!queue_is_empty(g->undo)) {
+    if (!g->redo) g->redo = queue_new();
     played_move *last_move = g->undo->tail->data;
     queue_push_tail(g->redo, last_move);
     game_play_move(g, last_move->i, last_move->j,

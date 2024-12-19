@@ -209,6 +209,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   data->i = i;
   data->j = j;
   data->nb_quarter_turns = nb_quarter_turns;
+  if (!g->undo) g->undo = queue_new();
   queue_push_tail(g->undo, data);
   direction new_dir = g->tab[i][j].direction;
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
@@ -243,6 +244,9 @@ void game_reset_orientation(game g) {
       g->tab[i][j].direction = NORTH;
     }
   }
+  if (g->undo)
+    queue_clear_full(g->undo, free);  // On supprime l'historique de undo (cf.
+                                      // doc game_ext.c game_undo)
 }
 
 // Mélange les directions de toutes les cases aléatoirement
