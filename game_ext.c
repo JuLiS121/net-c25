@@ -7,7 +7,6 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
-#include "queue.c"
 #include "queue.h"
 
 // Regarde si le jeu existe
@@ -100,6 +99,8 @@ game game_new_empty_ext(uint nb_rows, uint nb_cols, bool wrapping) {
       // chaque piece dans le tableau
     }
   }
+  state->undo = queue_new();
+  state->redo = queue_new();
   return state;
 }
 
@@ -125,12 +126,10 @@ bool game_is_wrapping(cgame g) {
 void game_undo(game g) {
   valid_game_v2(g);
   if (!queue_is_empty(g->undo)) {
+    played_move *last_move = queue_pop_tail(g->undo); 
     if (!g->redo) g->redo = queue_new();
-    played_move *last_move = g->undo->tail->data;
     queue_push_tail(g->redo, last_move);
-    game_play_move(g, last_move->i, last_move->j,
-                   last_move->nb_quarter_turns * (-1));
-    queue_pop_tail(g->undo);
+    game_play_move(g, last_move->i, last_move->j, last_move->nb_quarter_turns * (-1));
   }
 }
 
@@ -138,8 +137,8 @@ void game_undo(game g) {
 void game_redo(game g) {
   valid_game_v2(g);
   if (!queue_is_empty(g->redo)) {
-    played_move *last_move = g->redo->tail->data;
+    played_move *last_move = queue_pop_tail(g->redo);
+    queue_push_tail(g->undo, last_move);
     game_play_move(g, last_move->i, last_move->j, last_move->nb_quarter_turns);
-    queue_pop_tail(g->redo);
   }
 }
