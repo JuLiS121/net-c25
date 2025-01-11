@@ -31,6 +31,11 @@ struct game_s *create_game(void) {
     fprintf(stderr, "Allocation error\n");
     exit(EXIT_FAILURE);
   }
+  state->height = DEFAULT_SIZE;
+  state->width = DEFAULT_SIZE;
+  state->undo = NULL;
+  state->redo = NULL;
+  state->wrapping = false;
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   if (state->tab == NULL) {
     free(state);
