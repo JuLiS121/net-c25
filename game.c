@@ -1,8 +1,8 @@
-#include "game.h"
-
+#include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
 #include "queue.h"
@@ -106,23 +106,27 @@ game game_new(shape *shapes, direction *orientations) {
 
 // Duplique le jeu g dans un nouveau jeu
 game game_copy(cgame g) {
-  valid_game(g);
-  shape s[g->height * g->width];
-  direction d[g->height * g->width];
-  int i = 0, k = 0;
-  while (i < g->height) {
-    int j = 0;
-    while (j < g->width) {
-      s[k] = g->tab[i][j].shape;
-      d[k] = g->tab[i][j].direction;
-      j++;
-      k++;
+    assert(g != NULL);
+    
+    shape *s = malloc(g->height * g->width * sizeof(shape));
+    direction *d = malloc(g->height * g->width * sizeof(direction));
+    assert(s != NULL && d != NULL);
+    
+    uint k = 0;
+    for (uint i = 0; i < g->height; i++) {
+        for (uint j = 0; j < g->width; j++) {
+            s[k] = g->tab[i][j].shape;
+            d[k] = g->tab[i][j].direction;
+            k++;
+        }
     }
-    i++;
-  }
-  game g2 = game_new(s, d);
-  return g2;
+    
+    game g2 = game_new(s, d);
+    free(s);
+    free(d);
+    return g2;
 }
+
 
 // Compare deux jeux g1 et g2 et retourne true si il sont égaux, false sinon
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
@@ -162,15 +166,25 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 
 // Supprime le jeu g et libère sa mémoire
 void game_delete(game g) {
-  valid_game(g);
-  int i = 0;
-  while (i < g->height) {
-    free(g->tab[i]);
-    i++;
-  }
-  free(g->tab);
-  free(g);
+    assert(g != NULL);
+    
+    for (uint i = 0; i < g->height; i++) {
+        free(g->tab[i]);
+    }
+    free(g->tab);
+    
+    if (g->undo) {
+        queue_clear_full(g->undo, free);
+        queue_free(g->undo);
+    }
+    if (g->redo) {
+        queue_clear_full(g->redo, free);
+        queue_free(g->redo);
+    }
+    
+    free(g);
 }
+
 
 // Remplace la forme de la case aux coordonnées (i,j) par la forme s
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
