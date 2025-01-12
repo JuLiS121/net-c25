@@ -267,16 +267,21 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
 bool game_won(cgame g) {
   valid_game(g);
 
+  if (g->height == 0 || g->width == 0) {
+    return true;
+  }
+
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
-      if (g->tab[i][j].shape == EMPTY) {
-        return false;
+      for (direction d = NORTH; d <= WEST; d++) {
+        if (game_check_edge(g, i, j, d) == MISMATCH) {
+          return false;
+        }
       }
     }
   }
 
-  return game_is_connected(g) && game_is_well_paired(g) &&
-         !game_has_mismatch(g);
+  return game_is_connected(g) && game_is_well_paired(g);
 }
 
 // Transforme la direction de toutes les cases vers le nord
