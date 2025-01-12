@@ -157,7 +157,18 @@ bool test_new(void) {
 bool test_copy(void) {
   game g1 = game_default();
   game g2 = game_copy(g1);
+
   bool res = game_equal(g1, g2, false);
+
+  game_play_move(g1, 0, 0, 1);
+  if (game_equal(g1, g2, false)) {
+    res = false;
+  }
+
+  if (game_is_wrapping(g1) != game_is_wrapping(g2)) {
+    res = false;
+  }
+
   game_delete(g1);
   game_delete(g2);
   return res;

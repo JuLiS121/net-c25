@@ -1,8 +1,9 @@
+#include "game.h"
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
 #include "game_struct.h"
@@ -130,7 +131,8 @@ game game_copy(cgame g) {
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   valid_game(g1);
   valid_game(g2);
-  if (g1->width != g2->width || g1->height != g2->height || g1->wrapping != g2->wrapping) {
+  if (g1->width != g2->width || g1->height != g2->height ||
+      g1->wrapping != g2->wrapping) {
     return false;
   }
   if (!ignore_orientation) {
