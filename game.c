@@ -1,8 +1,9 @@
+#include "game.h"
+
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "game.h"
 #include "game_aux.h"
 #include "game_struct.h"
 #include "queue.h"
@@ -111,27 +112,26 @@ game game_new(shape *shapes, direction *orientations) {
 
 // Duplique le jeu g dans un nouveau jeu
 game game_copy(cgame g) {
-    assert(g != NULL);
-    
-    shape *s = malloc(g->height * g->width * sizeof(shape));
-    direction *d = malloc(g->height * g->width * sizeof(direction));
-    assert(s != NULL && d != NULL);
-    
-    uint k = 0;
-    for (uint i = 0; i < g->height; i++) {
-        for (uint j = 0; j < g->width; j++) {
-            s[k] = g->tab[i][j].shape;
-            d[k] = g->tab[i][j].direction;
-            k++;
-        }
-    }
-    
-    game g2 = game_new(s, d);
-    free(s);
-    free(d);
-    return g2;
-}
+  assert(g != NULL);
 
+  shape *s = malloc(g->height * g->width * sizeof(shape));
+  direction *d = malloc(g->height * g->width * sizeof(direction));
+  assert(s != NULL && d != NULL);
+
+  uint k = 0;
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
+      s[k] = g->tab[i][j].shape;
+      d[k] = g->tab[i][j].direction;
+      k++;
+    }
+  }
+
+  game g2 = game_new(s, d);
+  free(s);
+  free(d);
+  return g2;
+}
 
 // Compare deux jeux g1 et g2 et retourne true si il sont égaux, false sinon
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
@@ -171,25 +171,25 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
 
 // Supprime le jeu g et libère sa mémoire
 void game_delete(game g) {
-    assert(g != NULL);
-    
-    for (uint i = 0; i < g->height; i++) {
-        free(g->tab[i]);
-    }
-    free(g->tab);
-    
-    if (g->undo) {
-        queue_clear_full(g->undo, free);
-        queue_free(g->undo);
-    }
-    if (g->redo) {
-        queue_clear_full(g->redo, free);
-        queue_free(g->redo);
-    }
-    
-    free(g);
-}
+  assert(g != NULL);
 
+  for (uint i = 0; i < g->height; i++) {
+    free(g->tab[i]);
+  }
+  free(g->tab);
+
+  if (g->undo) {
+    queue_clear_full(g->undo, free);
+    queue_free(g->undo);
+  }
+
+  if (g->redo) {
+    queue_clear_full(g->redo, free);
+    queue_free(g->redo);
+  }
+
+  free(g);
+}
 
 // Remplace la forme de la case aux coordonnées (i,j) par la forme s
 void game_set_piece_shape(game g, uint i, uint j, shape s) {
@@ -224,12 +224,32 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   valid_game(g);
   valid_coordinates(g, i, j);
+
   played_move *data = malloc(sizeof(played_move));
+  if (!data) exit(EXIT_FAILURE);
+
+  if (!g->undo) g->undo = queue_new();
+
   data->i = i;
   data->j = j;
   data->nb_quarter_turns = nb_quarter_turns;
-  if (!g->undo) g->undo = queue_new();
+
+  if (g->redo) {
+    while (!queue_is_empty(g->redo)) {
+      played_move *move = queue_pop_head(g->redo);
+      free(move);
+    }
+    queue_free(g->redo);
+    g->redo = NULL;
+  }
+
+  while (!queue_is_empty(g->undo)) {
+    played_move *move = queue_pop_head(g->undo);
+    free(move);
+  }
+
   queue_push_tail(g->undo, data);
+
   direction new_dir = g->tab[i][j].direction;
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
   // de rotation
@@ -238,15 +258,14 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     for (int k = 0; k < nb_quarter_turns; k++) {
       new_dir = (new_dir + 1) % 4;
     }
-    g->tab[i][j].direction = new_dir;
   } else if (nb_quarter_turns < 0) {
     // On transforme nb_quarter_turns en positif pour la boucle
     nb_quarter_turns = nb_quarter_turns * (-1);
     for (int k = 0; k < nb_quarter_turns; k++) {
       new_dir = (new_dir - 1) % 4;
     }
-    g->tab[i][j].direction = new_dir;
   }
+  g->tab[i][j].direction = new_dir;
 }
 
 // Vérifie si le jeu est gagnant
