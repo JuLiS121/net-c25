@@ -1,10 +1,10 @@
-#include "game.h"
-
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
+#include "game.h"
 #include "game_aux.h"
+#include "game_ext.h"
 #include "game_struct.h"
 #include "queue.h"
 
@@ -112,29 +112,18 @@ game game_new(shape *shapes, direction *orientations) {
 
 // Duplique le jeu g dans un nouveau jeu
 game game_copy(cgame g) {
-  assert(g != NULL);
+  valid_game(g);
 
-  shape *s = malloc(g->height * g->width * sizeof(shape));
-  if (!s) exit(EXIT_FAILURE);
-  direction *d = malloc(g->height * g->width * sizeof(direction));
-  if (!d) {
-    free(s);
-    exit(EXIT_FAILURE);
-  }
+  game new_game = game_new_empty_ext(g->height, g->width, g->wrapping);
 
-  uint k = 0;
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
-      s[k] = g->tab[i][j].shape;
-      d[k] = g->tab[i][j].direction;
-      k++;
+      new_game->tab[i][j].shape = g->tab[i][j].shape;
+      new_game->tab[i][j].direction = g->tab[i][j].direction;
     }
   }
 
-  game g2 = game_new(s, d);
-  free(s);
-  free(d);
-  return g2;
+  return new_game;
 }
 
 // Compare deux jeux g1 et g2 et retourne true si il sont égaux, false sinon
