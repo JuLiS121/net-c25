@@ -281,6 +281,11 @@ bool test_is_well_paired(void) {
     game_delete(g);
     return false;
   }
+  game_set_piece_shape(g, 0, 0, EMPTY);
+  if (game_is_well_paired(g)) {
+    game_delete(g);
+    return false;
+  }
   game_delete(g);
   return true;
 }
