@@ -130,7 +130,7 @@ game game_copy(cgame g) {
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   valid_game(g1);
   valid_game(g2);
-  if (g1->width != g2->width || g1->height != g2->height) {
+  if (g1->width != g2->width || g1->height != g2->height || g1->wrapping != g2->wrapping) {
     return false;
   }
   if (!ignore_orientation) {
