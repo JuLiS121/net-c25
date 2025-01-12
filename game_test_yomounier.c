@@ -160,17 +160,37 @@ bool test_copy(void) {
 
   bool res = game_equal(g1, g2, false);
 
+  if (game_nb_rows(g1) != game_nb_rows(g2) ||
+      game_nb_cols(g1) != game_nb_cols(g2)) {
+    res = false;
+  }
+
+  for (uint i = 0; i < game_nb_rows(g1); i++) {
+    for (uint j = 0; j < game_nb_cols(g1); j++) {
+      if (game_get_piece_shape(g1, i, j) != game_get_piece_shape(g2, i, j) ||
+          game_get_piece_orientation(g1, i, j) !=
+              game_get_piece_orientation(g2, i, j)) {
+        res = false;
+      }
+    }
+  }
+
   game_play_move(g1, 0, 0, 1);
   if (game_equal(g1, g2, false)) {
     res = false;
   }
 
-  if (game_is_wrapping(g1) != game_is_wrapping(g2)) {
+  game g3 = game_new_empty();
+  game g4 = game_copy(g3);
+  if (!game_equal(g3, g4, false)) {
     res = false;
   }
 
   game_delete(g1);
   game_delete(g2);
+  game_delete(g3);
+  game_delete(g4);
+
   return res;
 }
 
