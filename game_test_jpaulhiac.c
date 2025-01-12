@@ -277,7 +277,7 @@ bool test_is_well_paired(void) {
   }
   game_delete(g);
   g = wrapping_cross();
-  if (!game_won(g)) {
+  if (!game_is_well_paired(g)) {
     game_delete(g);
     return false;
   }
