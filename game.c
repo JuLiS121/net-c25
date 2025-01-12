@@ -115,8 +115,12 @@ game game_copy(cgame g) {
   assert(g != NULL);
 
   shape *s = malloc(g->height * g->width * sizeof(shape));
+  if (!s) exit(EXIT_FAILURE);
   direction *d = malloc(g->height * g->width * sizeof(direction));
-  assert(s != NULL && d != NULL);
+  if (!d) {
+    free(s);
+    exit(EXIT_FAILURE);
+  }
 
   uint k = 0;
   for (uint i = 0; i < g->height; i++) {
