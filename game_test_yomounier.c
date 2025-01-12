@@ -191,6 +191,15 @@ bool test_copy(void) {
   game_delete(g3);
   game_delete(g4);
 
+  g1 = wrapping_2_by_2_game();
+  g2 = game_copy(g1);
+  if (!game_equal(g1, g2, false)) res = false;
+  game_play_move(g1, 0, 0, 1);
+  if (game_equal(g1, g2, false) || !game_equal(g1, g2, true)) res = false;
+
+  game_delete(g1);
+  game_delete(g2);
+
   return res;
 }
 
