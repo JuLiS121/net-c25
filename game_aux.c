@@ -3,6 +3,7 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "game.h"
 #include "game_struct.h"
@@ -62,9 +63,44 @@ struct game_s *create_game_aux(void) {
 // Affiche le jeu
 void game_print(cgame g) {
   valid_game_aux(g);
-  for (uint i = 0; i < g->height; i++) {
-    for (uint j = 0; j < g->width; j++) {
-      printf(" %c ", g->tab[i][j].shape);
+  char *shape_symbols[NB_SHAPES] = {
+      " ", "^", "|", "└", "┴", "┼",
+  };
+
+  for (int i = 0; i < g->height; i++) {
+    for (int j = 0; j < g->width; j++) {
+      char *symbol = shape_symbols[g->tab[i][j].shape];
+      int dir = g->tab[i][j].direction;
+
+      if (dir == 1) {
+        if (strcmp(symbol, "|") == 0)
+          symbol = "─";
+        else if (strcmp(symbol, "└") == 0)
+          symbol = "┌";
+        else if (strcmp(symbol, "┴") == 0)
+          symbol = "┬";
+        else if (strcmp(symbol, "^") == 0)
+          symbol = ">";
+      } else if (dir == 2) {
+        if (strcmp(symbol, "|") == 0)
+          symbol = "─";
+        else if (strcmp(symbol, "└") == 0)
+          symbol = "┐";
+        else if (strcmp(symbol, "┴") == 0)
+          symbol = "┬";
+        else if (strcmp(symbol, "^") == 0)
+          symbol = "v";
+      } else if (dir == 3) {
+        if (strcmp(symbol, "|") == 0)
+          symbol = "─";
+        else if (strcmp(symbol, "└") == 0)
+          symbol = "┌";
+        else if (strcmp(symbol, "┴") == 0)
+          symbol = "┬";
+        else if (strcmp(symbol, "^") == 0)
+          symbol = "<";
+      }
+      printf(" %s ", symbol);
     }
     printf("\n");
   }

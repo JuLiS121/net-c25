@@ -71,5 +71,6 @@ int main(void) {
     }
   }
   printf("congratulations\n");
+  game_delete(g);
   return EXIT_SUCCESS;
 }
