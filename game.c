@@ -268,7 +268,7 @@ bool game_won(cgame g) {
   valid_game(g);
 
   if (g->height == 0 || g->width == 0) {
-    return true;
+    return false;
   }
 
   for (uint i = 0; i < g->height; i++) {
