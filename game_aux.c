@@ -413,7 +413,16 @@ bool game_is_connected(cgame g) {
   }
   // On créer un tableau de booléen en 2D qui va nous servir pour savoir si une
   // case est connectée au reste du jeu
-  connected[0][0] = true;
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
+      if (g->tab[i][j].shape != EMPTY) {
+        connected[i][j] = true;
+        // On trouve la 1ère pièce du jeu qui n'est pas "EMPTY"
+        i = g->height;
+        j = g->width;
+      }
+    }
+  }
   bool search = true;  // Cette variable sert à gerer la boucle while
   uint i_next, j_next;
 
