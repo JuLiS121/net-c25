@@ -10,6 +10,8 @@ void print(void) {
   printf("press 'a <i, j>' to rotate piece anti-clockwise in square (i,j)\n");
   printf("press 'q' to quit the game\n");
   printf("press 'r' to restart\n");
+  printf("press 'z' to undo a move\n");
+  printf("press 'y' to redo an undone move\n");
 }
 
 int main(void) {

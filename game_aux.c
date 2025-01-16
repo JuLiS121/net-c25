@@ -60,50 +60,80 @@ struct game_s *create_game_aux(void) {
   return state;
 }
 
+// Permet d'obtenir le caractère qui représente une forme (exemple: NORTH +
+// ENDPOINT -> "^"), "d" représente la direction de la forme et "s" la forme que
+// l'on veut
+char *shape_to_char(direction d, shape s) {
+  char *res = " ";
+  if (s == ENDPOINT) {
+    if (d == NORTH)
+      res = "^";
+    else if (d == SOUTH)
+      res = "v";
+    else if (d == EAST)
+      res = ">";
+    else if (d == WEST)
+      res = "<";
+  } else if (s == SEGMENT) {
+    if (d == NORTH || d == SOUTH)
+      res = "|";
+    else if (d == EAST || d == WEST)
+      res = "-";
+  } else if (s == CORNER) {
+    if (d == NORTH)
+      res = "└";
+    else if (d == SOUTH)
+      res = "┐";
+    else if (d == EAST)
+      res = "┌";
+    else if (d == WEST)
+      res = "┘";
+  } else if (s == TEE) {
+    if (d == NORTH)
+      res = "┴";
+    else if (d == SOUTH)
+      res = "├";
+    else if (d == EAST)
+      res = "┬";
+    else if (d == WEST)
+      res = "┤";
+  } else if (s == CROSS)
+    res = "+";
+  return res;
+}
+
 // Affiche le jeu
 void game_print(cgame g) {
   valid_game_aux(g);
-  char *shape_symbols[NB_SHAPES] = {
-      " ", "^", "|", "└", "┴", "┼",
-  };
 
-  for (int i = 0; i < g->height; i++) {
-    for (int j = 0; j < g->width; j++) {
-      char *symbol = shape_symbols[g->tab[i][j].shape];
-      int dir = g->tab[i][j].direction;
-
-      if (dir == 1) {
-        if (strcmp(symbol, "|") == 0)
-          symbol = "─";
-        else if (strcmp(symbol, "└") == 0)
-          symbol = "┌";
-        else if (strcmp(symbol, "┴") == 0)
-          symbol = "┬";
-        else if (strcmp(symbol, "^") == 0)
-          symbol = ">";
-      } else if (dir == 2) {
-        if (strcmp(symbol, "|") == 0)
-          symbol = "─";
-        else if (strcmp(symbol, "└") == 0)
-          symbol = "┐";
-        else if (strcmp(symbol, "┴") == 0)
-          symbol = "┬";
-        else if (strcmp(symbol, "^") == 0)
-          symbol = "v";
-      } else if (dir == 3) {
-        if (strcmp(symbol, "|") == 0)
-          symbol = "─";
-        else if (strcmp(symbol, "└") == 0)
-          symbol = "┌";
-        else if (strcmp(symbol, "┴") == 0)
-          symbol = "┬";
-        else if (strcmp(symbol, "^") == 0)
-          symbol = "<";
-      }
-      printf(" %s ", symbol);
-    }
-    printf("\n");
+  // Nombre de colonne
+  printf("   ");
+  for (uint i = 0; i < g->width; i++) {
+    printf("%d ", i);
   }
+  printf("\n");
+
+  printf("   ");
+  for (uint i = 0; i < g->width; i++) {
+    printf("--");
+  }
+  printf("\n");
+
+  char *tile;
+  for (uint i = 0; i < g->height; i++) {
+    printf("%d |", i);
+    for (uint j = 0; j < g->width; j++) {
+      tile = shape_to_char(game_get_piece_orientation(g, i, j),
+                           game_get_piece_shape(g, i, j));
+      printf("%s ", tile);
+    }
+    printf("|\n");
+  }
+  printf("   ");
+  for (uint i = 0; i < g->width; i++) {
+    printf("--");
+  }
+  printf("\n");
 }
 
 // Créer un jeu avec les paramètres de "default_game" (cf Documentation Net)
