@@ -16,30 +16,26 @@ void print(void) {
 
 int main(void) {
   game g = game_default();
-  game_print(g);
 
   char command;
   int i, j;
 
   while (!game_won(g)) {
-    printf("h pour aider\n");
+    game_print(g);
+    printf("press h to get help\n");
     scanf(" %c", &command);
 
     if (command == 'h') {
       printf("action: help\n");
       print();
-      game_print(g);
       continue;
     } else if (command == 'r') {
       printf("action: restart\n");
-
       game_delete(g);
       g = game_default();
-      game_print(g);
       continue;
     } else if (command == 'q') {
       printf("action: quit\n");
-
       printf("shame\n");
       game_delete(g);
       return EXIT_SUCCESS;
@@ -47,14 +43,11 @@ int main(void) {
       scanf("%d %d", &i, &j);
       if (command == 'c') {
         printf("action: play move 'c' into square %d %d\n", i, j);
-
         game_play_move(g, i, j, 1);
-        game_print(g);
         continue;
       } else if (command == 'a') {
         printf("action: play move 'a' into square %d %d\n", i, j);
         game_play_move(g, i, j, -1);
-        game_print(g);
         continue;
       }
     } else if (command == 'y') {
