@@ -219,7 +219,6 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   valid_game(g);
   valid_coordinates(g, i, j);
-
   played_move *data = malloc(sizeof(played_move));
   if (!data) exit(EXIT_FAILURE);
 
@@ -228,6 +227,28 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   data->i = i;
   data->j = j;
   data->nb_quarter_turns = nb_quarter_turns;
+  direction new_dir = g->tab[i][j].direction;
+
+  if (!queue_is_empty(g->undo)) {
+    played_move *undo_move = queue_peek_tail(g->undo);
+    // On regarde si le coup joué est un coup annulé
+    if (i == undo_move->i && j == undo_move->j &&
+        nb_quarter_turns == (undo_move->nb_quarter_turns * (-1))) {
+      if (nb_quarter_turns > 0) {
+        for (int k = 0; k < nb_quarter_turns; k++) {
+          new_dir = (new_dir + 1) % 4;
+        }
+      } else if (nb_quarter_turns < 0) {
+        nb_quarter_turns = nb_quarter_turns * (-1);
+        for (int k = 0; k < nb_quarter_turns; k++) {
+          new_dir = (new_dir - 1) % 4;
+        }
+      }
+      g->tab[i][j].direction = new_dir;
+      exit(EXIT_SUCCESS);
+    }
+  }
+  queue_push_tail(g->undo, data);
 
   if (g->redo) {
     while (!queue_is_empty(g->redo)) {
@@ -238,14 +259,6 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
     g->redo = NULL;
   }
 
-  while (!queue_is_empty(g->undo)) {
-    played_move *move = queue_pop_head(g->undo);
-    free(move);
-  }
-
-  queue_push_tail(g->undo, data);
-
-  direction new_dir = g->tab[i][j].direction;
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens
   // de rotation
   if (nb_quarter_turns > 0) {

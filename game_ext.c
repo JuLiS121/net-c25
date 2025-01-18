@@ -130,25 +130,15 @@ void game_undo(game g) {
   if (!queue_is_empty(g->undo)) {
     if (!g->redo) g->redo = queue_new();
 
-    played_move *last_move = queue_pop_tail(g->undo);
+    played_move *last_move = queue_peek_tail(g->undo);
     queue_push_tail(g->redo, last_move);
 
     uint i = last_move->i;
     uint j = last_move->j;
     int reverse_move = last_move->nb_quarter_turns * (-1);
 
-    direction new_dir = g->tab[i][j].direction;
-    if (reverse_move > 0) {
-      for (int k = 0; k < reverse_move; k++) {
-        new_dir = (new_dir + 1) % 4;
-      }
-    } else {
-      reverse_move = -reverse_move;
-      for (int k = 0; k < reverse_move; k++) {
-        new_dir = (new_dir + 3) % 4;
-      }
-    }
-    g->tab[i][j].direction = new_dir;
+    game_play_move(g, i, j, reverse_move);
+    queue_pop_tail(g->undo);
   }
 }
 
@@ -157,24 +147,14 @@ void game_redo(game g) {
   valid_game_v2(g);
 
   if (g->redo && !queue_is_empty(g->redo)) {
-    if (!g->undo) g->undo = queue_new();
-
-    played_move *last_move = queue_pop_tail(g->redo);
+    played_move *last_move = queue_peek_tail(g->redo);
     queue_push_tail(g->undo, last_move);
 
-    direction new_dir = g->tab[last_move->i][last_move->j].direction;
-    int nb_quarter_turns = last_move->nb_quarter_turns;
+    uint i = last_move->i;
+    uint j = last_move->j;
+    int nb_quarter_turns = last_move->nb_quarter_turns * (-1);
 
-    if (nb_quarter_turns > 0) {
-      for (int k = 0; k < nb_quarter_turns; k++) {
-        new_dir = (new_dir + 1) % 4;
-      }
-    } else {
-      nb_quarter_turns = -nb_quarter_turns;
-      for (int k = 0; k < nb_quarter_turns; k++) {
-        new_dir = (new_dir + 3) % 4;
-      }
-    }
-    g->tab[last_move->i][last_move->j].direction = new_dir;
+    game_play_move(g, i, j, nb_quarter_turns);
+    queue_pop_tail(g->redo);
   }
 }
