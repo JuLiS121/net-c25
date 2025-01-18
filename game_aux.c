@@ -92,9 +92,9 @@ char *shape_to_char(direction d, shape s) {
     if (d == NORTH)
       res = "┴";
     else if (d == SOUTH)
-      res = "├";
-    else if (d == EAST)
       res = "┬";
+    else if (d == EAST)
+      res = "├";
     else if (d == WEST)
       res = "┤";
   } else if (s == CROSS)
