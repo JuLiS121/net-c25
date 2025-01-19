@@ -106,7 +106,7 @@ char *shape_to_char(direction d, shape s) {
 void game_print(cgame g) {
   valid_game_aux(g);
 
-  // Nombre de colonne
+  // Affiche le nombre de colonne
   printf("   ");
   for (uint i = 0; i < g->width; i++) {
     printf("%d ", i);
@@ -121,7 +121,7 @@ void game_print(cgame g) {
 
   char *tile;
   for (uint i = 0; i < g->height; i++) {
-    printf("%d |", i);
+    printf("%d |", i);  // Affiche le nombre de la ligne
     for (uint j = 0; j < g->width; j++) {
       tile = shape_to_char(game_get_piece_orientation(g, i, j),
                            game_get_piece_shape(g, i, j));
@@ -190,7 +190,6 @@ game game_default(void) {
   state->tab[4][3].shape = ENDPOINT;
   state->tab[4][4].direction = SOUTH;
   state->tab[4][4].shape = ENDPOINT;
-  // Attribution de chaque direction et forme pour chaque case
   state->height = DEFAULT_SIZE;
   state->width = DEFAULT_SIZE;
   return state;
@@ -250,7 +249,6 @@ game game_default_solution(void) {
   state->tab[4][3].shape = ENDPOINT;
   state->tab[4][4].direction = NORTH;
   state->tab[4][4].shape = ENDPOINT;
-  // Attribution de chaque direction et forme pour chaque case
   state->height = DEFAULT_SIZE;
   state->width = DEFAULT_SIZE;
   return state;
@@ -404,14 +402,10 @@ edge_status game_check_edge(cgame g, uint i, uint j, direction d) {
 // half_edges MISMATCH)
 bool game_is_well_paired(cgame g) {
   valid_game_aux(g);
-  // On fait une triple boucle for pour observer chaque direction de chaque case
-  // du tableau
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
       for (direction d = NORTH; d < NB_DIRS; d++) {
-        if (game_check_edge(g, i, j, d) == MISMATCH)
-          return false;  // On vérifie que aucun half edges ne soit des
-                         // MISMATCH, si c'est le cas, la fonction renvoie false
+        if (game_check_edge(g, i, j, d) == MISMATCH) return false;
       }
     }
   }
@@ -422,6 +416,8 @@ bool game_is_well_paired(cgame g) {
 bool game_is_connected(cgame g) {
   valid_game_aux(g);
   if (!game_is_well_paired(g)) return false;
+  // On créer un tableau de booléen en 2D qui va nous servir pour savoir si une
+  // case est connectée au reste du jeu
   bool **connected = (bool **)malloc(g->height * sizeof(bool *));
   if (connected == NULL) {
     fprintf(stderr, "Allocation error\n");
@@ -441,13 +437,11 @@ bool game_is_connected(cgame g) {
       connected[i][j] = false;
     }
   }
-  // On créer un tableau de booléen en 2D qui va nous servir pour savoir si une
-  // case est connectée au reste du jeu
+  // On trouve la 1ère pièce du jeu qui n'est pas "EMPTY"
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {
       if (g->tab[i][j].shape != EMPTY) {
         connected[i][j] = true;
-        // On trouve la 1ère pièce du jeu qui n'est pas "EMPTY"
         i = g->height;
         j = g->width;
       }
@@ -477,10 +471,8 @@ bool game_is_connected(cgame g) {
       }
     }
   }
-  // La boucle s'arrête lorsque elle ne trouve plus de case à connectée, on
-  // regarde alors toutes les cases avec une double boucle for et si une case
-  // non-vide n'est pas connecté c'est que le jeu n'est pas connecté et la
-  // fonction renvoie false
+  // La boucle s'arrête lorsqu'elle ne trouve plus de case à connectée, on
+  // regarde alors si toutes les cases non-vides sont connectés
   bool res = true;
   for (uint i = 0; i < g->height; i++) {
     for (uint j = 0; j < g->width; j++) {

@@ -127,7 +127,7 @@ game game_copy(cgame g) {
   return new_game;
 }
 
-// Compare deux jeux g1 et g2 et retourne true si il sont égaux, false sinon
+// Compare deux jeux g1 et g2 et retourne true si ils sont égaux, false sinon
 bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
   valid_game(g1);
   valid_game(g2);
@@ -136,29 +136,21 @@ bool game_equal(cgame g1, cgame g2, bool ignore_orientation) {
     return false;
   }
   if (!ignore_orientation) {
-    int i = 0;
-    while (i < g1->height) {
-      int j = 0;
-      while (j < g1->width) {
+    for (uint i = 0; i < g1->height; i++) {
+      for (uint j = 0; j < g1->width; j++) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape ||
             g1->tab[i][j].direction != g2->tab[i][j].direction) {
           return false;
         }
-        j++;
       }
-      i++;
     }
   } else {
-    int i = 0;
-    while (i < g1->height) {
-      int j = 0;
-      while (j < g1->width) {
+    for (uint i = 0; i < g1->height; i++) {
+      for (uint j = 0; j < g1->width; j++) {
         if (g1->tab[i][j].shape != g2->tab[i][j].shape) {
           return false;
         }
-        j++;
       }
-      i++;
     }
   }
   return true;
@@ -219,19 +211,14 @@ direction game_get_piece_orientation(cgame g, uint i, uint j) {
 void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   valid_game(g);
   valid_coordinates(g, i, j);
-  played_move *data = malloc(sizeof(played_move));
-  if (!data) exit(EXIT_FAILURE);
 
   if (!g->undo) g->undo = queue_new();
-
-  data->i = i;
-  data->j = j;
-  data->nb_quarter_turns = nb_quarter_turns;
   direction new_dir = g->tab[i][j].direction;
 
   if (!queue_is_empty(g->undo)) {
     played_move *undo_move = queue_peek_tail(g->undo);
-    // On regarde si le coup joué est un coup annulé
+    // On regarde si le coup joué est un coup annulé ou rejoué, si c'est le cas
+    // alors on l'effectue et on termine la fonction
     if (i == undo_move->i && j == undo_move->j &&
         nb_quarter_turns == (undo_move->nb_quarter_turns * (-1))) {
       if (nb_quarter_turns > 0) {
@@ -248,6 +235,12 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
       exit(EXIT_SUCCESS);
     }
   }
+  played_move *data = malloc(sizeof(played_move));
+  if (!data) exit(EXIT_FAILURE);
+  data->i = i;
+  data->j = j;
+  data->nb_quarter_turns = nb_quarter_turns;
+
   queue_push_tail(g->undo, data);
 
   if (g->redo) {

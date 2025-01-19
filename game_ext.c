@@ -55,7 +55,7 @@ struct game_s *create_game_v2(uint h, uint w, bool is_wrapping) {
 // Créer un jeu où les cases cherchent leurs paramètres à partir des tableaux
 // shapes et orientations (si ils sont vides, on utilise les paramètres par
 // défaut NORTH et EMPTY) en spécifiant le nombre de colonnes, de lignes et si
-// le jeu et "wrapping"
+// le jeu est "wrapping"
 game game_new_ext(uint nb_rows, uint nb_cols, shape *shapes,
                   direction *orientations, bool wrapping) {
   piece default_piece;
@@ -152,9 +152,9 @@ void game_redo(game g) {
 
     uint i = last_move->i;
     uint j = last_move->j;
-    int nb_quarter_turns = last_move->nb_quarter_turns * (-1);
+    int redo_move = last_move->nb_quarter_turns * (-1);
 
-    game_play_move(g, i, j, nb_quarter_turns);
+    game_play_move(g, i, j, redo_move);
     queue_pop_tail(g->redo);
   }
 }
