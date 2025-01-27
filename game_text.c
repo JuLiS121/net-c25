@@ -4,6 +4,9 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_tools.h"
+
+#define CHAR_MAX 100
 
 void print(void) {
   printf("press 'c <i, j>' to rotate piece clockwise in square (i,j)\n");
@@ -14,11 +17,18 @@ void print(void) {
   printf("press 'y' to redo an undone move\n");
 }
 
-int main(void) {
-  game g = game_default();
+int main(int argc, char* argv[]) {
+  game g;
+
+  if (argc == 2) {
+    g = game_load(argv[1]);
+  } else {
+    g = game_default();
+  }
 
   char command;
   int i, j;
+  char file_name[CHAR_MAX];
 
   while (!game_won(g)) {
     game_print(g);
@@ -54,6 +64,12 @@ int main(void) {
       printf("action: redo\n");
       game_redo(g);
       continue;
+
+    } else if (command == 's') {
+      scanf("%s", file_name);
+      game_save(g, file_name);
+      continue;
+
     } else if (command == 'z') {
       printf("action: undo\n");
       game_undo(g);
