@@ -51,6 +51,8 @@ add_test(test_nb_cols ./game_test_v2 nb_cols)
 add_test(test_is_wrapping ./game_test_v2 is_wrapping)
 add_test(test_game_undo ./game_test_v2 game_undo)
 add_test(test_game_redo ./game_test_v2 game_redo)
+add_test(test_game_load ./game_test_v2 game_load)
+add_test(test_game_save ./game_test_v2 game_save)
 
 target_link_libraries(game_text PRIVATE game)
 

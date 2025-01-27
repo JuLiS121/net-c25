@@ -6,6 +6,7 @@
 #include "game.h"
 #include "game_aux.h"
 #include "game_ext.h"
+#include "game_tools.h"
 
 bool test_game(game g, uint i, uint j, bool is_wrapping) {
   if (!g) return false;
@@ -15,6 +16,19 @@ bool test_game(game g, uint i, uint j, bool is_wrapping) {
     return false;
   }
   return true;
+}
+
+bool test_game_load() {
+  game g1 = game_load("default.txt");
+  game g2 = game_default();
+  return game_equal(g1, g2, false);
+}
+
+bool test_game_save() {
+  game g1 = game_default();
+  game_save(g1, "g2.txt");
+  game g2 = game_load("g2.txt");
+  return game_equal(g1, g2, false);
 }
 
 bool test_game_new_ext() {
@@ -262,6 +276,10 @@ int main(int argc, char* argv[]) {
     ok = test_is_wrapping();
   } else if (strcmp(argv[1], "game_undo") == 0) {
     ok = test_game_undo();
+  } else if (strcmp(argv[1], "game_load") == 0) {
+    ok = test_game_load();
+  } else if (strcmp(argv[1], "game_save") == 0) {
+    ok = test_game_save();
   } else if (strcmp(argv[1], "game_redo") == 0) {
     ok = test_game_redo();
   }
