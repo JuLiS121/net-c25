@@ -332,3 +332,16 @@ static bool _add_edge(game g, uint i, uint j, direction d) {
 }
 
 /* ************************************************************************** */
+
+game extra(game g, int nb_extra, int nb_rows, int nb_cols) {
+  uint i, j, d;
+  while (nb_extra > 0) {
+    i = (((double)rand() * nb_rows) / RAND_MAX);
+    j = (((double)rand() * nb_cols) / RAND_MAX);
+    d = (((double)rand() * NB_DIRS) / RAND_MAX);
+    if (_add_edge(g, i, j, d)) {
+      nb_extra -= 1;
+    }
+  }
+  return g;
+}
