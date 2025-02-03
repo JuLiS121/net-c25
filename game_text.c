@@ -12,6 +12,7 @@ void print(void) {
   printf("press 'c <i, j>' to rotate piece clockwise in square (i,j)\n");
   printf("press 'a <i, j>' to rotate piece anti-clockwise in square (i,j)\n");
   printf("press 'q' to quit the game\n");
+  printf("press 's <save_name.txt>' to save the game\n");
   printf("press 'r' to restart\n");
   printf("press 'z' to undo a move\n");
   printf("press 'y' to redo an undone move\n");
@@ -68,6 +69,7 @@ int main(int argc, char* argv[]) {
     } else if (command == 's') {
       scanf("%s", file_name);
       game_save(g, file_name);
+      printf("game saved\n");
       continue;
 
     } else if (command == 'z') {
