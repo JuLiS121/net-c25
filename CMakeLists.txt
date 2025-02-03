@@ -11,6 +11,7 @@ set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
 include(CTest)
 
 add_executable(game_text game_text.c)
+add_executable(game_random game_random.c)
 
 add_executable(game_test_yomounier game_test_yomounier.c)
 add_executable(game_test_jselmani game_test_jselmani.c)
