@@ -333,6 +333,35 @@ static bool _add_edge(game g, uint i, uint j, direction d) {
 
 /* ************************************************************************** */
 
+uint get_candidate(game g, uint i, uint j, uint d) {
+  i = (((double)rand() * g->height) / RAND_MAX);
+  j = (((double)rand() * g->width) / RAND_MAX);
+  d = (((double)rand() * NB_DIRS) / RAND_MAX);
+  uint *pi_next, *pj_next;
+  game_get_ajacent_square(g, i, j, d, pi_next, pj_next);
+  while (game_get_piece_shape(g, i, j) == EMPTY &&
+         game_get_piece_shape(g, pi_next, pj_next) != EMPTY) {
+  }
+}
+
+game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
+                 uint nb_extra) {
+  game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+  uint i = (((double)rand() * nb_rows) / RAND_MAX);
+  uint j = (((double)rand() * nb_cols) / RAND_MAX);
+  uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
+  uint nb_pieces = 2;  // Nombre de pièces dans le jeu g
+
+  // Initialisation de jeu solution à 2 pièces "><"
+  game_set_piece_orientation(g, i, j, d);
+  game_set_piece_shape(g, i, j, ENDPOINT);
+  _add_edge(g, i, j, d);
+
+  while ((nb_rows * nb_cols) - nb_empty > nb_pieces) {
+  }
+  return g;
+}
+
 game extra(game g, int nb_extra, int nb_rows, int nb_cols) {
   uint i, j, d;
   while (nb_extra > 0) {
