@@ -19,8 +19,9 @@ bool test_game(game g, uint i, uint j, bool is_wrapping) {
 }
 
 bool test_game_load() {
-  game g1 = game_load("default.txt");
-  game g2 = game_default();
+  game g1 = game_default();
+  game_save(g1, "default.txt");
+  game g2 = game_load("default.txt");
   return game_equal(g1, g2, false);
 }
 
