@@ -56,6 +56,7 @@ add_test(test_game_load ./game_test_v2 game_load)
 add_test(test_game_save ./game_test_v2 game_save)
 
 target_link_libraries(game_text PRIVATE game)
+target_link_libraries(game_random PRIVATE game)
 
 target_link_libraries(game_test_yomounier game)
 target_link_libraries(game_test_jpaulhiac game)
