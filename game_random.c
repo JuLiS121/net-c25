@@ -1,7 +1,7 @@
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <stdbool.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -41,14 +41,15 @@ int main(int argc, char* argv[]) {
   if (argc == 8) filename = argv[7];
 
   print(rows, cols, wrapping, empty, extra, shuffle);
-  printf("filename: %s\n", filename);
 
   game g = game_random(rows, cols, (bool)wrapping, empty, extra);
+
   game_print(g);
 
   if (filename) {
     game_save(g, filename);
   }
+
   game_delete(g);
   return EXIT_SUCCESS;
 }

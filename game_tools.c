@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -337,8 +338,8 @@ uint get_candidate(game g, uint i, uint j, uint d) {
   i = (((double)rand() * g->height) / RAND_MAX);
   j = (((double)rand() * g->width) / RAND_MAX);
   d = (((double)rand() * NB_DIRS) / RAND_MAX);
-  uint *pi_next, *pj_next;
-  game_get_ajacent_square(g, i, j, d, pi_next, pj_next);
+  uint pi_next, pj_next;
+  game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next);
   while (game_get_piece_shape(g, i, j) == EMPTY &&
          game_get_piece_shape(g, pi_next, pj_next) != EMPTY) {
   }
@@ -346,19 +347,76 @@ uint get_candidate(game g, uint i, uint j, uint d) {
 
 game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
                  uint nb_extra) {
+  srand(time(NULL));
   game g = game_new_empty_ext(nb_rows, nb_cols, wrapping);
+
+  int direction_offsets[4][2] = {
+      {-1, 0},  // UP
+      {1, 0},   // DOWN
+      {0, -1},  // LEFT
+      {0, 1}    // RIGHT
+  };
+
   uint i = (((double)rand() * nb_rows) / RAND_MAX);
   uint j = (((double)rand() * nb_cols) / RAND_MAX);
   uint d = (((double)rand() * NB_DIRS) / RAND_MAX);
-  uint nb_pieces = 2;  // Nombre de pièces dans le jeu g
 
-  // Initialisation de jeu solution à 2 pièces "><"
-  game_set_piece_orientation(g, i, j, d);
-  game_set_piece_shape(g, i, j, ENDPOINT);
-  _add_edge(g, i, j, d);
-
-  while ((nb_rows * nb_cols) - nb_empty > nb_pieces) {
+  // Initialiser toutes les cellules comme vides avec des orientations
+  // aleatoires
+  for (uint i = 0; i < nb_rows; i++) {
+    for (uint j = 0; j < nb_cols; j++) {
+      game_set_piece_orientation(g, i, j, d);
+      game_set_piece_shape(g, i, j, EMPTY);
+    }
   }
+
+  // Placer la piece initiale avec une forme et une orientation aleatoire
+  uint x = (((double)rand() * nb_rows) / RAND_MAX);
+  uint y = (((double)rand() * nb_cols) / RAND_MAX);
+  shape initial_shape = (rand() % (CROSS - ENDPOINT + 1)) + ENDPOINT;
+  game_set_piece_shape(g, x, y, initial_shape);
+  d = (((double)rand() * NB_DIRS) / RAND_MAX);
+  game_set_piece_orientation(g, x, y, d);
+
+  uint placed_pieces = 1;
+  while (placed_pieces < (nb_rows * nb_cols - nb_empty)) {
+    uint i = (((double)rand() * nb_rows) / RAND_MAX);
+    uint j = (((double)rand() * nb_cols) / RAND_MAX);
+
+    if (game_get_piece_shape(g, i, j) != EMPTY) {
+      d = (((double)rand() * NB_DIRS) / RAND_MAX);
+      int ni = i + direction_offsets[d][0];
+      int nj = j + direction_offsets[d][1];
+
+      if (ni >= 0 && ni < nb_rows && nj >= 0 && nj < nb_cols &&
+          game_get_piece_shape(g, ni, nj) == EMPTY) {
+        shape new_shape = (rand() % (CROSS - ENDPOINT + 1)) + ENDPOINT;
+        d = (((double)rand() * NB_DIRS) / RAND_MAX);
+        game_set_piece_shape(g, ni, nj, new_shape);
+        game_set_piece_orientation(g, ni, nj, d);
+        _add_edge(g, i, j, d);
+        placed_pieces++;
+      }
+    }
+  }
+
+  // Ajoutez des connexions aleatoires supplementaires avec des orientations
+  // aleatoires
+  for (uint i = 0; i < nb_extra; i++) {
+    uint i1 = (((double)rand() * nb_rows) / RAND_MAX);
+    uint j1 = (((double)rand() * nb_cols) / RAND_MAX);
+    d = (((double)rand() * NB_DIRS) / RAND_MAX);
+    int i2 = i1 + direction_offsets[d][0];
+    int j2 = j1 + direction_offsets[d][1];
+
+    if (i2 >= 0 && i2 < nb_rows && j2 >= 0 && j2 < nb_cols &&
+        game_get_piece_shape(g, i2, j2) != EMPTY) {
+      d = (((double)rand() * NB_DIRS) / RAND_MAX);
+      game_set_piece_orientation(g, i1, j1, d);
+      _add_edge(g, i1, j1, d);
+    }
+  }
+
   return g;
 }
 
