@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "game.h"
 #include "game_aux.h"
@@ -30,7 +31,7 @@ int main(int argc, char* argv[]) {
   if (argc < 7 || argc > 8) {
     usage();
   }
-
+  srand(time(NULL));
   int rows = atoi(argv[1]);
   int cols = atoi(argv[2]);
   int wrapping = atoi(argv[3]);
