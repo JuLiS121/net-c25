@@ -20,7 +20,7 @@ void valid_game(cgame g) {
 // Regarde si les coordonnees sont corectes (superieur à 0, inférieur à la
 // taille du jeu)
 void valid_coordinates(cgame g, uint i, uint j) {
-  if (i > g->height || j > g->width || i < 0 || j < 0) {
+  if (i >= g->height || j >= g->width || i < 0 || j < 0) {
     fprintf(stderr, "Invalid coordinates\n");
     exit(EXIT_FAILURE);
   }

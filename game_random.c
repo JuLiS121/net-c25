@@ -43,7 +43,7 @@ int main(int argc, char* argv[]) {
   print(rows, cols, wrapping, empty, extra, shuffle);
 
   game g = game_random(rows, cols, (bool)wrapping, empty, extra);
-
+  if ((bool)shuffle) game_shuffle_orientation(g);
   game_print(g);
 
   if (filename) {
