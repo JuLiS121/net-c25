@@ -396,3 +396,34 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 
   return g;
 }
+
+void game_solve_V1_aux(game g, int pos_i, int pos_j) {
+  if (pos_j == g->width && pos_i == g->height - 1) {
+    if (game_won(g)) {
+      game_print(g);
+    }
+    return;
+  }
+
+  if (pos_j == g->width) {
+    pos_i++;
+    pos_j = 0;
+  }
+
+  g->tab[pos_i][pos_j].direction = NORTH;
+  game_solve_V1_aux(g, pos_i, pos_j + 1);
+
+  g->tab[pos_i][pos_j].direction = EAST;
+  game_solve_V1_aux(g, pos_i, pos_j + 1);
+
+  g->tab[pos_i][pos_j].direction = SOUTH;
+  game_solve_V1_aux(g, pos_i, pos_j + 1);
+
+  g->tab[pos_i][pos_j].direction = WEST;
+  game_solve_V1_aux(g, pos_i, pos_j + 1);
+}
+
+bool game_solve(game g) {
+  game_solve_V1_aux(g, 0, 0);
+  return true;
+}
