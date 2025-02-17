@@ -12,6 +12,7 @@ include(CTest)
 
 add_executable(game_text game_text.c)
 add_executable(game_random game_random.c)
+add_executable(game_solve game_solve.c)
 
 add_executable(game_test_yomounier game_test_yomounier.c)
 add_executable(game_test_jselmani game_test_jselmani.c)
@@ -57,6 +58,7 @@ add_test(test_game_save ./game_test_v2 game_save)
 
 target_link_libraries(game_text PRIVATE game)
 target_link_libraries(game_random PRIVATE game)
+target_link_libraries(game_solve PRIVATE game)
 
 target_link_libraries(game_test_yomounier game)
 target_link_libraries(game_test_jpaulhiac game)
