@@ -398,95 +398,93 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 }
 
 void game_solve_V1_aux(game g, int pos_i, int pos_j) {
-    if (pos_j == g->width && pos_i == g->height - 1) {
-        if (game_won(g)) {
-            game_print(g);
-        }
-        return;
+  if (pos_j == g->width && pos_i == g->height - 1) {
+    if (game_won(g)) {
+      game_print(g);
     }
+    return;
+  }
 
-    if (pos_j == g->width) {
-        pos_i++;
-        pos_j = 0;
-    }
+  if (pos_j == g->width) {
+    pos_i++;
+    pos_j = 0;
+  }
 
-    // Skip empty pieces
-    if (g->tab[pos_i][pos_j].shape == EMPTY) {
+  // Skip empty pieces
+  if (g->tab[pos_i][pos_j].shape == EMPTY) {
+    game_solve_V1_aux(g, pos_i, pos_j + 1);
+    return;
+  }
+
+  // Handle different piece types
+  switch (g->tab[pos_i][pos_j].shape) {
+    case CROSS:
+      g->tab[pos_i][pos_j].direction = NORTH;
+      game_solve_V1_aux(g, pos_i, pos_j + 1);
+      break;
+
+    case SEGMENT:
+      // Try only NORTH and EAST
+      g->tab[pos_i][pos_j].direction = NORTH;
+      game_solve_V1_aux(g, pos_i, pos_j + 1);
+      g->tab[pos_i][pos_j].direction = EAST;
+      game_solve_V1_aux(g, pos_i, pos_j + 1);
+      break;
+
+    default:
+      // Try all directions for other pieces
+      for (direction d = NORTH; d <= WEST; d++) {
+        g->tab[pos_i][pos_j].direction = d;
         game_solve_V1_aux(g, pos_i, pos_j + 1);
-        return;
-    }
-
-    // Handle different piece types
-    switch (g->tab[pos_i][pos_j].shape) {
-        case CROSS:
-            g->tab[pos_i][pos_j].direction = NORTH;
-            game_solve_V1_aux(g, pos_i, pos_j + 1);
-            break;
-            
-        case SEGMENT:
-            // Try only NORTH and EAST
-            g->tab[pos_i][pos_j].direction = NORTH;
-            game_solve_V1_aux(g, pos_i, pos_j + 1);
-            g->tab[pos_i][pos_j].direction = EAST;
-            game_solve_V1_aux(g, pos_i, pos_j + 1);
-            break;
-            
-        default:
-            // Try all directions for other pieces
-            for (direction d = NORTH; d <= WEST; d++) {
-                g->tab[pos_i][pos_j].direction = d;
-                game_solve_V1_aux(g, pos_i, pos_j + 1);
-            }
-    }
+      }
+  }
 }
 
 bool game_solve(game g) {
-    game_solve_V1_aux(g, 0, 0);
-    return true;
+  game_solve_V1_aux(g, 0, 0);
+  return true;
 }
 
 uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
-    if (game_won(g)) {
-        return nb_sol + 1;
-    }
+  if (game_won(g)) {
+    return nb_sol + 1;
+  }
 
-    if (j == g->width) {
-        j = 0;
-        i++;
-    }
-    if (i >= g->height) {
-        return nb_sol;
-    }
+  if (j == g->width) {
+    j = 0;
+    i++;
+  }
+  if (i >= g->height) {
+    return nb_sol;
+  }
 
-    // Skip empty pieces
-    if (game_get_piece_shape(g, i, j) == EMPTY) {
-        return find_sol(i, j + 1, size, g, nb_sol, all);
-    }
+  // Skip empty pieces
+  if (game_get_piece_shape(g, i, j) == EMPTY) {
+    return find_sol(i, j + 1, size, g, nb_sol, all);
+  }
 
-    // Try only valid orientations for each piece type
-    switch (game_get_piece_shape(g, i, j)) {
-        case CROSS:
-            game_set_piece_orientation(g, i, j, NORTH);
-            return find_sol(i, j + 1, size, g, nb_sol, all);
-        
-        case SEGMENT:
-            // Only try NORTH and EAST (other orientations are duplicates)
-            game_set_piece_orientation(g, i, j, NORTH);
-            nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
-            game_set_piece_orientation(g, i, j, EAST);
-            return find_sol(i, j + 1, size, g, nb_sol, all);
-            
-        default:
-            // For other pieces, try all orientations
-            for (direction d = NORTH; d <= WEST; d++) {
-                game_set_piece_orientation(g, i, j, d);
-                nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
-            }
-            return nb_sol;
-    }
+  // Try only valid orientations for each piece type
+  switch (game_get_piece_shape(g, i, j)) {
+    case CROSS:
+      game_set_piece_orientation(g, i, j, NORTH);
+      return find_sol(i, j + 1, size, g, nb_sol, all);
+
+    case SEGMENT:
+      // Only try NORTH and EAST (other orientations are duplicates)
+      game_set_piece_orientation(g, i, j, NORTH);
+      nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
+      game_set_piece_orientation(g, i, j, EAST);
+      return find_sol(i, j + 1, size, g, nb_sol, all);
+
+    default:
+      // For other pieces, try all orientations
+      for (direction d = NORTH; d <= WEST; d++) {
+        game_set_piece_orientation(g, i, j, d);
+        nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
+      }
+      return nb_sol;
+  }
 }
-
-
 
 uint game_nb_solutions(game g) {
   uint size = g->height * g->width;
