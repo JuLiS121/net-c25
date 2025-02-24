@@ -397,56 +397,12 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
   return g;
 }
 
-void game_solve_V1_aux(game g, int pos_i, int pos_j) {
-  if (pos_j == g->width && pos_i == g->height - 1) {
-    if (game_won(g)) {
-      game_print(g);
-    }
-    return;
-  }
-
-  if (pos_j == g->width) {
-    pos_i++;
-    pos_j = 0;
-  }
-
-  // Skip empty pieces
-  if (g->tab[pos_i][pos_j].shape == EMPTY) {
-    game_solve_V1_aux(g, pos_i, pos_j + 1);
-    return;
-  }
-
-  // Handle different piece types
-  switch (g->tab[pos_i][pos_j].shape) {
-    case CROSS:
-      g->tab[pos_i][pos_j].direction = NORTH;
-      game_solve_V1_aux(g, pos_i, pos_j + 1);
-      break;
-
-    case SEGMENT:
-      // Try only NORTH and EAST
-      g->tab[pos_i][pos_j].direction = NORTH;
-      game_solve_V1_aux(g, pos_i, pos_j + 1);
-      g->tab[pos_i][pos_j].direction = EAST;
-      game_solve_V1_aux(g, pos_i, pos_j + 1);
-      break;
-
-    default:
-      // Try all directions for other pieces
-      for (direction d = NORTH; d <= WEST; d++) {
-        g->tab[pos_i][pos_j].direction = d;
-        game_solve_V1_aux(g, pos_i, pos_j + 1);
-      }
-  }
-}
-
-bool game_solve(game g) {
-  game_solve_V1_aux(g, 0, 0);
-  return true;
-}
-
 uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
   if (game_won(g)) {
+    game_print(g);
+    if (!all) {
+      exit(EXIT_SUCCESS);
+    }
     return nb_sol + 1;
   }
 
@@ -494,4 +450,9 @@ uint game_nb_solutions(game g) {
 
   nb_sol = find_sol(0, 0, size, g, nb_sol, true);
   return nb_sol;
+}
+
+bool game_solve(game g) {
+  find_sol(0, 0, g->height * g->width, g, 0, false);
+  return true;
 }
