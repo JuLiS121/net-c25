@@ -8,6 +8,8 @@ link_directories(${CMAKE_SOURCE_DIR})
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
 set(CMAKE_C_FLAGS "-std=c99 -g -Wall")
+set(CMAKE_C_FLAGS_DEBUG "-g -Og")
+set(CMAKE_C_FLAGS_RELEASE "-O3")
 include(CTest)
 
 add_executable(game_text game_text.c)
