@@ -398,45 +398,61 @@ game game_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
 }
 
 uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
-  if (game_won(g)) {
-    game_print(g);
-    if (!all) {
-      exit(EXIT_SUCCESS);
+
+  if(i < g->width && j < g->height){
+    direction dir = game_get_piece_orientation(g, i, j);
+    if(game_check_edge(g, i, j, dir) == MATCH){
+      if (game_is_connected(g)) {
+        game_print(g);
+        if (!all) {
+          exit(EXIT_SUCCESS);
+        }
+      }
+      return nb_sol + 1;
     }
-    return nb_sol + 1;
+  }
+  
+  else if(i == g->width || j == g->height){
+    if (game_is_connected(g)) {
+        game_print(g);
+        if (!all) {
+          exit(EXIT_SUCCESS);
+        }
+      }
+      return nb_sol + 1;
+  }
+  if (i == g->width ) {
+    i = 0;
+    j++;
   }
 
-  if (j == g->width) {
-    j = 0;
-    i++;
-  }
-  if (i >= g->height) {
+  if (j == g->height) {
     return nb_sol;
   }
 
   // Skip empty pieces
   if (game_get_piece_shape(g, i, j) == EMPTY) {
-    return find_sol(i, j + 1, size, g, nb_sol, all);
+    return find_sol(i + 1, j, size, g, nb_sol, all);
   }
 
   // Try only valid orientations for each piece type
   switch (game_get_piece_shape(g, i, j)) {
     case CROSS:
       game_set_piece_orientation(g, i, j, NORTH);
-      return find_sol(i, j + 1, size, g, nb_sol, all);
+      return find_sol(i + 1, j, size, g, nb_sol, all);
 
     case SEGMENT:
       // Only try NORTH and EAST (other orientations are duplicates)
       game_set_piece_orientation(g, i, j, NORTH);
-      nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
+      nb_sol = find_sol(i + 1, j, size, g, nb_sol, all);
       game_set_piece_orientation(g, i, j, EAST);
-      return find_sol(i, j + 1, size, g, nb_sol, all);
+      return find_sol(i + 1, j, size, g, nb_sol, all);
 
     default:
       // For other pieces, try all orientations
       for (direction d = NORTH; d <= WEST; d++) {
         game_set_piece_orientation(g, i, j, d);
-        nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
+        nb_sol = find_sol(i + 1, j, size, g, nb_sol, all);
       }
       return nb_sol;
   }
