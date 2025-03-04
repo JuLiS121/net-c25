@@ -503,6 +503,8 @@ uint game_nb_solutions(cgame g) {
 }
 
 bool game_solve(game g) {
-  find_sol(0, 0, g->height * g->width, g, 0, false);
+  uint nb_sol = 0;
+  nb_sol = find_sol(0, 0, g->height * g->width, g, nb_sol, false);
+  if (nb_sol == 0) return false;
   return true;
 }
