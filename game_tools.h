@@ -69,7 +69,7 @@ bool game_solve(game g);
  * @return the number of solutions
  */
 
-uint game_nb_solutions(game g);
+uint game_nb_solutions(cgame g);
 
 /**
  * @}

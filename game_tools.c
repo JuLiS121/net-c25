@@ -492,13 +492,13 @@ uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
   return nb_sol;
 }
 
-uint game_nb_solutions(game g) {
+uint game_nb_solutions(cgame g) {
   uint size = g->height * g->width;
   uint nb_sol = 0;
+  game copy = game_copy(g);
+  game_reset_orientation(copy);
 
-  game_reset_orientation(g);
-
-  nb_sol = find_sol(0, 0, size, g, nb_sol, true);
+  nb_sol = find_sol(0, 0, size, copy, nb_sol, true);
   return nb_sol;
 }
 
