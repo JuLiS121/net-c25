@@ -504,7 +504,15 @@ uint game_nb_solutions(cgame g) {
 
 bool game_solve(game g) {
   uint nb_sol = 0;
-  nb_sol = find_sol(0, 0, g->height * g->width, g, nb_sol, false);
+  uint size = g->height * g->width;
+  uint not_empty = 0;
+  for (uint i = 0; i < g->height; i++) {
+    for (uint j = 0; j < g->width; j++) {
+      if (game_get_piece_shape(g, i, j) == EMPTY) not_empty++;
+    }
+  }
+  if (not_empty == size) return false;
+  nb_sol = find_sol(0, 0, size, g, nb_sol, false);
   if (nb_sol == 0) return false;
   return true;
 }
