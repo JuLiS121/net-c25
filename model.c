@@ -32,15 +32,26 @@ struct Env_t {
 Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   Env *env = malloc(sizeof(struct Env_t));
 
-  /* PUT YOUR CODE HERE TO INIT TEXTURES, ... */
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+
+  /* init empty texture from PNG image */
+  env->empty = IMG_LoadTexture(ren, "res/empty.png");
+  if (!env->empty) ERROR("IMG_LoadTexture: %s\n", "res/empty.png");
 
   return env;
 }
 
 /* **************************************************************** */
 
-void render(SDL_Window *win, SDL_Renderer *ren,
-            Env *env) { /* PUT YOUR CODE HERE TO RENDER TEXTURES, ... */ }
+void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
+  SDL_Rect rect;
+
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+
+  SDL_RenderCopy(ren, env->empty, NULL, NULL);
+}
 
 /* **************************************************************** */
 
@@ -57,7 +68,12 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
 /* **************************************************************** */
 
 void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
-  /* PUT YOUR CODE HERE TO CLEAN MEMORY */
+  SDL_DestroyTexture(env->endpoint);
+  SDL_DestroyTexture(env->empty);
+  SDL_DestroyTexture(env->segment);
+  SDL_DestroyTexture(env->corner);
+  SDL_DestroyTexture(env->tee);
+  SDL_DestroyTexture(env->cross);
 
   free(env);
 }
