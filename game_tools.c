@@ -494,6 +494,17 @@ uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
   return nb_sol;
 }
 
+// fonction to restore the game state
+void game_copy_state(game dest, cgame src) {
+  for (uint i = 0; i < src->height; i++) {
+    for (uint j = 0; j < src->width; j++) {
+      game_set_piece_shape(dest, i, j, game_get_piece_shape(src, i, j));
+      game_set_piece_orientation(dest, i, j,
+                                 game_get_piece_orientation(src, i, j));
+    }
+  }
+}
+
 uint game_nb_solutions(cgame g) {
   uint size = g->height * g->width;
   uint nb_sol = 0;
@@ -501,17 +512,24 @@ uint game_nb_solutions(cgame g) {
   game_reset_orientation(copy);
 
   nb_sol = find_sol(0, 0, size, copy, nb_sol, true);
+  game_delete(copy);
   return nb_sol;
 }
 
 bool game_solve(game g) {
   uint nb_sol = 0;
   uint size = g->height * g->width;
+
   game copy = game_copy(g);
-  nb_sol = find_sol(0, 0, size, g, nb_sol, false);
+  nb_sol = find_sol(0, 0, size, g, nb_sol, false);  // solve using original game
+
   if (nb_sol == 0) {
-    g = copy;
+    game_copy_state(g, copy);  // if no solutions found restore the game state
+    game_delete(copy);
     return false;
   }
+
+  game_delete(copy);
+
   return true;
 }
