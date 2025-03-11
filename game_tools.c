@@ -438,9 +438,7 @@ uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
 
   if (game_won(g)) {
     game_print(g);
-    if (!all) {
-      exit(EXIT_SUCCESS);
-    }
+    if (!all) return 1;
     return nb_sol + 1;
   }
 
@@ -463,29 +461,33 @@ uint find_sol(uint i, uint j, uint size, game g, uint nb_sol, bool all) {
     case CROSS:
       game_set_piece_orientation(g, i, j, NORTH);
       return find_sol(i, j + 1, size, g, nb_sol, all);
-      break;
 
     case SEGMENT:
-      // Only try NORTH and EAST (other orientations are duplicates)
       if (!out_of_bound(g, i, j, NORTH) || !out_of_bound(g, i, j, SOUTH)) {
         game_set_piece_orientation(g, i, j, NORTH);
-        nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
+        uint res = find_sol(i, j + 1, size, g, nb_sol, all);
+        if (!all && res == 1) return 1;  // Stop if we found a solution
+        nb_sol = res;
       }
       if (!out_of_bound(g, i, j, EAST) || !out_of_bound(g, i, j, WEST)) {
         game_set_piece_orientation(g, i, j, EAST);
-        return find_sol(i, j + 1, size, g, nb_sol, all);
+        uint res = find_sol(i, j + 1, size, g, nb_sol, all);
+        if (!all && res == 1) return 1;  // Stop if we found a solution
+        return res;
       }
       break;
 
     default:
-      // For other pieces, try all orientations
       for (direction d = NORTH; d <= WEST; d++) {
         if (!out_of_bound(g, i, j, d)) {
           game_set_piece_orientation(g, i, j, d);
           game_get_ajacent_square(g, i, j, d, &pi_next, &pj_next);
           next_shape = game_get_piece_shape(g, pi_next, pj_next);
-          if (next_shape != EMPTY)
-            nb_sol = find_sol(i, j + 1, size, g, nb_sol, all);
+          if (next_shape != EMPTY) {
+            uint res = find_sol(i, j + 1, size, g, nb_sol, all);
+            if (!all && res == 1) return 1;  // Stop if we found a solution
+            nb_sol = res;
+          }
         }
       }
   }
@@ -506,8 +508,10 @@ bool game_solve(game g) {
   uint nb_sol = 0;
   uint size = g->height * g->width;
   game copy = game_copy(g);
-  nb_sol = find_sol(0, 0, size, copy, nb_sol, false);
-  if (nb_sol == 0) return false;
-  g = copy;
+  nb_sol = find_sol(0, 0, size, g, nb_sol, false);
+  if (nb_sol == 0) {
+    g = copy;
+    return false;
+  }
   return true;
 }
