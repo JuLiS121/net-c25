@@ -59,6 +59,13 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->cross = IMG_LoadTexture(ren, "res/cross.png");
   if (!env->cross) ERROR("IMG_LoadTexture: %s\n", "res/cross.png");
 
+  /*init game*/
+  if (argc == 2) {
+    env->game = game_load(argv[1]);
+  } else {
+    env->game = game_default();
+  }
+
   return env;
 }
 
@@ -72,9 +79,22 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_RenderCopy(ren, env->empty, NULL, NULL);
 
-  SDL_QueryTexture(env->tee, NULL, NULL, &rect.w, &rect.h);
-  rect.x = 200;
-  rect.y = 200;
+  /*Render of the grid*/
+
+  rect.h = h / game_nb_rows(env->game);
+  rect.w = w / game_nb_cols(env->game);
+  if (rect.h > rect.w) {
+    rect.h = rect.w;
+  } else {
+    rect.w = rect.h;
+  }
+
+  int width = game_nb_cols(env->game);
+  int height = game_nb_rows(env->game);
+
+  SDL_QueryTexture(env->tee, NULL, NULL, NULL, NULL);
+  rect.x = 0;
+  rect.y = 0;
   SDL_RenderCopy(ren, env->tee, NULL, &rect);
 }
 
