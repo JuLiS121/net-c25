@@ -39,6 +39,26 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->empty = IMG_LoadTexture(ren, "res/empty.png");
   if (!env->empty) ERROR("IMG_LoadTexture: %s\n", "res/empty.png");
 
+  /* init endpoint texture from PNG image */
+  env->endpoint = IMG_LoadTexture(ren, "res/endpoint.png");
+  if (!env->endpoint) ERROR("IMG_LoadTexture: %s\n", "res/endpoint.png");
+
+  /* init segment texture from PNG image */
+  env->segment = IMG_LoadTexture(ren, "res/segment.png");
+  if (!env->segment) ERROR("IMG_LoadTexture: %s\n", "res/segment.png");
+
+  /* init corner texture from PNG image */
+  env->corner = IMG_LoadTexture(ren, "res/corner.png");
+  if (!env->corner) ERROR("IMG_LoadTexture: %s\n", "res/corner.png");
+
+  /* init tee texture from PNG image */
+  env->tee = IMG_LoadTexture(ren, "res/tee.png");
+  if (!env->tee) ERROR("IMG_LoadTexture: %s\n", "res/tee.png");
+
+  /* init cross texture from PNG image */
+  env->cross = IMG_LoadTexture(ren, "res/cross.png");
+  if (!env->cross) ERROR("IMG_LoadTexture: %s\n", "res/cross.png");
+
   return env;
 }
 
@@ -51,6 +71,11 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_GetWindowSize(win, &w, &h);
 
   SDL_RenderCopy(ren, env->empty, NULL, NULL);
+
+  SDL_QueryTexture(env->tee, NULL, NULL, &rect.w, &rect.h);
+  rect.x = 200;
+  rect.y = 200;
+  SDL_RenderCopy(ren, env->tee, NULL, &rect);
 }
 
 /* **************************************************************** */
