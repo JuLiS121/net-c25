@@ -24,7 +24,7 @@ struct Env_t {
   SDL_Texture *corner;
   SDL_Texture *tee;
   SDL_Texture *cross;
-  game *game;
+  game game;
 };
 
 /* **************************************************************** */
@@ -77,25 +77,76 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
 
-  SDL_RenderCopy(ren, env->empty, NULL, NULL);
-
-  /*Render of the grid*/
-
-  rect.h = h / game_nb_rows(env->game);
-  rect.w = w / game_nb_cols(env->game);
-  if (rect.h > rect.w) {
-    rect.h = rect.w;
-  } else {
-    rect.w = rect.h;
-  }
-
   int width = game_nb_cols(env->game);
   int height = game_nb_rows(env->game);
 
-  SDL_QueryTexture(env->tee, NULL, NULL, NULL, NULL);
-  rect.x = 0;
-  rect.y = 0;
-  SDL_RenderCopy(ren, env->tee, NULL, &rect);
+  rect.w = w / width;
+  rect.h = h / height;
+
+  SDL_Texture *texture = env->empty;
+
+  for (uint i = 0; i < width; i++) {
+    for (uint j = 0; j < height; j++) {
+      // render each texture based on the piece shape
+      switch (game_get_piece_shape(env->game, i, j)) {
+        case ENDPOINT:
+          texture = env->endpoint;
+          break;
+        case SEGMENT:
+          texture = env->segment;
+          break;
+        case CORNER:
+          texture = env->corner;
+          break;
+        case TEE:
+          texture = env->tee;
+          break;
+        case CROSS:
+          texture = env->cross;
+          break;
+
+        default:
+          break;
+      }
+
+      // angle to rotate the square based on the orientation
+      double angle = 0.0;
+      switch (game_get_piece_orientation(env->game, i, j)) {
+        case EAST:
+          angle = 90;
+          break;
+
+        case SOUTH:
+          angle = 180;
+          break;
+
+        case WEST:
+          angle = 270;
+          break;
+
+        default:
+          break;
+      }
+
+      // adjust width & height based on rotation
+      if (angle == 90 || angle == 270) {  // Swap width & height
+        rect.w = h / height;
+        rect.h = w / width;
+      } else {
+        rect.w = w / width;
+        rect.h = h / height;
+      }
+      rect.x = j * (int)(rect.w);
+      rect.y = i * (int)(rect.h);
+
+      // Center after swap
+      rect.x = j * (w / width) + ((w / width) - rect.w) / 2;
+      rect.y = i * (h / height) + ((h / height) - rect.h) / 2;
+
+      // Render the rotated texture inside the adjusted rectangle
+      SDL_RenderCopyEx(ren, texture, NULL, &rect, angle, NULL, SDL_FLIP_NONE);
+    }
+  }
 }
 
 /* **************************************************************** */
