@@ -85,8 +85,8 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   SDL_Texture *texture = env->empty;
 
-  for (uint i = 0; i < width; i++) {
-    for (uint j = 0; j < height; j++) {
+  for (uint i = 0; i < height; i++) {
+    for (uint j = 0; j < width; j++) {
       // render each texture based on the piece shape
       switch (game_get_piece_shape(env->game, i, j)) {
         case ENDPOINT:
@@ -152,11 +152,46 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 /* **************************************************************** */
 
 bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
+  int w, h;
+  SDL_GetWindowSize(win, &w, &h);
+
   if (e->type == SDL_QUIT) {
     return true;
   }
 
-  /* PUT YOUR CODE HERE TO PROCESS EVENTS */
+  else if (e->type == SDL_MOUSEBUTTONDOWN) {
+    SDL_Point mouse;
+    SDL_GetMouseState(&mouse.x, &mouse.y);
+    int cell_width = w / game_nb_cols(env->game);
+    int cell_height = h / game_nb_rows(env->game);
+    int current_col = mouse.y / cell_width;
+    int current_row = mouse.x / cell_height;
+
+    if (current_col >= 0 && current_col < game_nb_cols(env->game) &&
+        current_row >= 0 && current_row < game_nb_rows(env->game)) {
+      switch (e->button.button) {
+        case SDL_BUTTON_LEFT:
+          game_play_move(env->game, current_col, current_row, 1);
+          break;
+
+        case SDL_BUTTON_RIGHT:
+          game_play_move(env->game, current_col, current_row, -1);
+          break;
+      }
+    }
+  }
+
+  else if (e->type == SDL_KEYDOWN) {
+    switch (e->key.keysym.sym) {
+      case SDLK_r:
+        game_reset_orientation(env->game);
+        break;
+
+      case SDLK_ESCAPE:
+        return true;
+        break;
+    }
+  }
 
   return false;
 }
