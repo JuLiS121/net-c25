@@ -128,16 +128,19 @@ void game_undo(game g) {
   valid_game_v2(g);
 
   if (!queue_is_empty(g->undo)) {
-    if (!g->redo) g->redo = queue_new();
-
     played_move *last_move = queue_peek_tail(g->undo);
-    queue_push_tail(g->redo, last_move);
 
     uint i = last_move->i;
     uint j = last_move->j;
     int reverse_move = last_move->nb_quarter_turns * (-1);
+    direction dir = game_get_piece_orientation(g, i, j);
 
-    game_play_move(g, i, j, reverse_move);
+    if (reverse_move > 0)
+      game_set_piece_orientation(g, i, j, (dir + 1) % 4);
+    else
+      game_set_piece_orientation(g, i, j, ((dir + NB_DIRS) - 1) % 4);
+
+    queue_push_tail(g->redo, last_move);
     queue_pop_tail(g->undo);
   }
 }
@@ -146,15 +149,20 @@ void game_undo(game g) {
 void game_redo(game g) {
   valid_game_v2(g);
 
-  if (g->redo && !queue_is_empty(g->redo)) {
+  if (!queue_is_empty(g->redo)) {
     played_move *last_move = queue_peek_tail(g->redo);
-    queue_push_tail(g->undo, last_move);
 
     uint i = last_move->i;
     uint j = last_move->j;
     int redo_move = last_move->nb_quarter_turns * (-1);
+    direction dir = game_get_piece_orientation(g, i, j);
 
-    game_play_move(g, i, j, redo_move);
+    if (redo_move > 0)
+      game_set_piece_orientation(g, i, j, (dir + 1) % 4);
+    else
+      game_set_piece_orientation(g, i, j, ((dir + NB_DIRS) - 1) % 4);
+
+    queue_push_tail(g->undo, last_move);
     queue_pop_tail(g->redo);
   }
 }

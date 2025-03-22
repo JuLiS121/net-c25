@@ -35,8 +35,8 @@ struct game_s *create_game(void) {
   }
   state->height = DEFAULT_SIZE;
   state->width = DEFAULT_SIZE;
-  state->undo = NULL;
-  state->redo = NULL;
+  state->undo = queue_new();
+  state->redo = queue_new();
   state->wrapping = false;
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   if (state->tab == NULL) {
@@ -215,26 +215,6 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   if (!g->undo) g->undo = queue_new();
   direction new_dir = g->tab[i][j].direction;
 
-  if (!queue_is_empty(g->undo)) {
-    played_move *undo_move = queue_peek_tail(g->undo);
-    // On regarde si le coup joué est un coup annulé ou rejoué, si c'est le cas
-    // alors on l'effectue et on termine la fonction
-    if (i == undo_move->i && j == undo_move->j &&
-        nb_quarter_turns == (undo_move->nb_quarter_turns * (-1))) {
-      if (nb_quarter_turns > 0) {
-        for (int k = 0; k < nb_quarter_turns; k++) {
-          new_dir = (new_dir + 1) % 4;
-        }
-      } else if (nb_quarter_turns < 0) {
-        nb_quarter_turns = nb_quarter_turns * (-1);
-        for (int k = 0; k < nb_quarter_turns; k++) {
-          new_dir = (new_dir - 1) % 4;
-        }
-      }
-      g->tab[i][j].direction = new_dir;
-      exit(EXIT_SUCCESS);
-    }
-  }
   played_move *data = malloc(sizeof(played_move));
   if (!data) exit(EXIT_FAILURE);
   data->i = i;
@@ -244,12 +224,7 @@ void game_play_move(game g, uint i, uint j, int nb_quarter_turns) {
   queue_push_tail(g->undo, data);
 
   if (g->redo) {
-    while (!queue_is_empty(g->redo)) {
-      played_move *move = queue_pop_head(g->redo);
-      free(move);
-    }
-    queue_free(g->redo);
-    g->redo = NULL;
+    queue_clear_full(g->redo, free);
   }
 
   // On teste si nb_quarter_turns est positif ou négatif pour connaitre le sens

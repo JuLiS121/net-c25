@@ -34,8 +34,8 @@ struct game_s *create_game_aux(void) {
   }
   state->height = DEFAULT_SIZE;
   state->width = DEFAULT_SIZE;
-  state->undo = NULL;
-  state->redo = NULL;
+  state->undo = queue_new();
+  state->redo = queue_new();
   state->wrapping = false;
   state->tab = malloc(DEFAULT_SIZE * sizeof(piece));
   if (state->tab == NULL) {
