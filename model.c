@@ -24,6 +24,7 @@ struct Env_t {
   SDL_Texture *corner;
   SDL_Texture *tee;
   SDL_Texture *cross;
+  SDL_Rect rect;
   game game;
 };
 
@@ -66,6 +67,10 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
     env->game = game_default();
   }
 
+  /*init rect*/
+  env->rect.h = 0;
+  env->rect.w = 0;
+
   return env;
 }
 
@@ -82,6 +87,9 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
 
   rect.w = w / width;
   rect.h = h / height;
+
+  env->rect.h = rect.h;
+  env->rect.w = rect.w;
 
   SDL_Texture *texture = env->empty;
 
@@ -162,8 +170,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   else if (e->type == SDL_MOUSEBUTTONDOWN) {
     SDL_Point mouse;
     SDL_GetMouseState(&mouse.x, &mouse.y);
-    int cell_width = w / game_nb_cols(env->game);
-    int cell_height = h / game_nb_rows(env->game);
+    int cell_width = env->rect.h;
+    int cell_height = env->rect.w;
     int current_col = mouse.y / cell_width;
     int current_row = mouse.x / cell_height;
 
