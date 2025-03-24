@@ -157,7 +157,7 @@ void game_redo(game g) {
     int redo_move = last_move->nb_quarter_turns * (-1);
     direction dir = game_get_piece_orientation(g, i, j);
 
-    if (redo_move > 0)
+    if (redo_move < 0)
       game_set_piece_orientation(g, i, j, (dir + 1) % 4);
     else
       game_set_piece_orientation(g, i, j, ((dir + NB_DIRS) - 1) % 4);
