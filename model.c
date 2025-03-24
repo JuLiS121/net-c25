@@ -201,7 +201,20 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       case SDLK_ESCAPE:
         return true;
         break;
+
+      case SDLK_z:
+        game_undo(env->game);
+        break;
+
+      case SDLK_y:
+        game_redo(env->game);
+        break;
     }
+  }
+
+  if (game_won(env->game)) {
+    printf("You won!\n");
+    return true;
   }
 
   return false;
