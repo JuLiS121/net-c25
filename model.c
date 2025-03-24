@@ -103,6 +103,9 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
         case SEGMENT:
           texture = env->segment;
           break;
+        case EMPTY:
+          texture = env->empty;
+          break;
         case CORNER:
           texture = env->corner;
           break;
