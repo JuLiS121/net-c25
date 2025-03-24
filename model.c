@@ -24,6 +24,7 @@ struct Env_t {
   SDL_Texture *corner;
   SDL_Texture *tee;
   SDL_Texture *cross;
+  SDL_Texture *text_won;
   SDL_Rect rect;
   game game;
 };
@@ -70,6 +71,18 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   /*init rect*/
   env->rect.h = 0;
   env->rect.w = 0;
+
+  /* init text texture using Arial font */
+  SDL_Color color = {255, 0, 0, 255}; /* blue color in RGBA */
+  TTF_Font *font = TTF_OpenFont("res/arial.ttf", 36);
+  if (!font) ERROR("TTF_OpenFont: %s\n", "res/arial.ttf");
+  TTF_SetFontStyle(font,
+                   TTF_STYLE_BOLD);  // TTF_STYLE_ITALIC | TTF_STYLE_NORMAL
+  SDL_Surface *surf = TTF_RenderText_Blended(
+      font, "You won!", color);  // blended rendering for ultra nice text
+  env->text_won = SDL_CreateTextureFromSurface(ren, surf);
+  SDL_FreeSurface(surf);
+  TTF_CloseFont(font);
 
   return env;
 }
@@ -158,6 +171,14 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
       SDL_RenderCopyEx(ren, texture, NULL, &rect, angle, NULL, SDL_FLIP_NONE);
     }
   }
+
+  /* render text texture */
+  if (game_won(env->game)) {
+    SDL_QueryTexture(env->text_won, NULL, NULL, &rect.w, &rect.h);
+    rect.x = w / 2 - rect.w / 2;
+    rect.y = h / 2 - rect.h / 2;
+    SDL_RenderCopy(ren, env->text_won, NULL, &rect);
+  }
 }
 
 /* **************************************************************** */
@@ -209,12 +230,11 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
       case SDLK_y:
         game_redo(env->game);
         break;
-    }
-  }
 
-  if (game_won(env->game)) {
-    printf("You won!\n");
-    return true;
+      case SDLK_s:
+        game_solve(env->game);
+        break;
+    }
   }
 
   return false;
