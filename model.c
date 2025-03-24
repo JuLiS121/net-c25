@@ -73,7 +73,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   env->rect.w = 0;
 
   /* init text texture using Arial font */
-  SDL_Color color = {255, 0, 0, 255}; /* blue color in RGBA */
+  SDL_Color color = {255, 0, 0, 255}; /* red color in RGBA */
   TTF_Font *font = TTF_OpenFont("res/arial.ttf", 36);
   if (!font) ERROR("TTF_OpenFont: %s\n", "res/arial.ttf");
   TTF_SetFontStyle(font,
@@ -217,6 +217,14 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     switch (e->key.keysym.sym) {
       case SDLK_r:
         game_reset_orientation(env->game);
+        break;
+
+      case SDLK_u:
+        game_shuffle_orientation(env->game);
+        break;
+
+      case SDLK_o:
+        game_save(env->game, "saved_game.txt");
         break;
 
       case SDLK_ESCAPE:
