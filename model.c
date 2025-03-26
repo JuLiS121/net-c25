@@ -28,6 +28,7 @@ struct Env_t {
   SDL_Texture *button_textures[7];
   SDL_Rect buttons[7];
   SDL_Rect rect;
+  int offset_x, offset_y;
   game game;
 };
 
@@ -73,6 +74,10 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
   /*init rect*/
   env->rect.h = 0;
   env->rect.w = 0;
+
+  /*init offset*/
+  env->offset_x = 0;
+  env->offset_y = 0;
 
   /* init text texture using Arial font */
   SDL_Color color = {255, 0, 0, 255}; /* red color in RGBA */
@@ -127,7 +132,9 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
                                               : h;  // keep game square
   int offset_x =
       (w - button_area_width - game_size) / 2;  // center game horizontally
+  env->offset_x = offset_x;
   int offset_y = (h - game_size) / 2;           // center game vertically
+  env->offset_y = offset_y;
 
   int width = game_nb_cols(env->game);
   int height = game_nb_rows(env->game);
@@ -236,8 +243,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
     SDL_GetMouseState(&mouse.x, &mouse.y);
     int cell_width = env->rect.h;
     int cell_height = env->rect.w;
-    int current_col = mouse.y / cell_width;
-    int current_row = mouse.x / cell_height;
+    int current_col = (mouse.y - env->offset_y) / cell_width;
+    int current_row = (mouse.x - env->offset_x) / cell_height;
 
     if (current_col >= 0 && current_col < game_nb_cols(env->game) &&
         current_row >= 0 && current_row < game_nb_rows(env->game)) {
