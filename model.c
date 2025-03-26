@@ -25,6 +25,8 @@ struct Env_t {
   SDL_Texture *tee;
   SDL_Texture *cross;
   SDL_Texture *text_won;
+  SDL_Texture *button_textures[7];
+  SDL_Rect buttons[7];
   SDL_Rect rect;
   game game;
 };
@@ -82,6 +84,31 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
       font, "You won!", color);  // blended rendering for ultra nice text
   env->text_won = SDL_CreateTextureFromSurface(ren, surf);
   SDL_FreeSurface(surf);
+
+  int button_area_width = w * 0.2;  // 20% of the width for the buttons
+  int button_width =
+      button_area_width * 0.8;  // button width is 80% of the button area width
+  int button_height = h / 8;
+  // center buttons in the rightmost 20% of the screen
+  int button_x = w - button_area_width + (button_area_width - button_width) / 2;
+  int button_y = (h - (7 * button_height + 6 * 10)) / 2;  // Center vertically
+
+  const char *button_labels[7] = {"Solve", "Restart", "Shuffle", "Change",
+                                  "Undo",  "Redo",    "Save"};
+
+  for (int i = 0; i < 7; i++) {
+    env->buttons[i].w = button_width;
+    env->buttons[i].h = button_height;
+    env->buttons[i].x = button_x;
+    env->buttons[i].y = button_y + i * (button_height + 10);
+
+    /* Render button text as a texture */
+    SDL_Surface *button_surf =
+        TTF_RenderText_Blended(font, button_labels[i], color);
+    env->button_textures[i] = SDL_CreateTextureFromSurface(ren, button_surf);
+    SDL_FreeSurface(button_surf);
+  }
+
   TTF_CloseFont(font);
 
   return env;
@@ -91,18 +118,24 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 
 void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_Rect rect;
-
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
+
+  /* Reserve space for buttons */
+  int button_area_width = w * 0.2;  // 20% of the width for the buttons
+  int game_size = (w - button_area_width < h) ? (w - button_area_width)
+                                              : h;  // keep game square
+  int offset_x =
+      (w - button_area_width - game_size) / 2;  // center game horizontally
+  int offset_y = (h - game_size) / 2;           // center game vertically
 
   int width = game_nb_cols(env->game);
   int height = game_nb_rows(env->game);
 
-  rect.w = w / width;
-  rect.h = h / height;
-
-  env->rect.h = rect.h;
+  rect.w = game_size / width;
+  rect.h = game_size / height;
   env->rect.w = rect.w;
+  env->rect.h = rect.h;
 
   SDL_Texture *texture = env->empty;
 
@@ -128,7 +161,6 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
         case CROSS:
           texture = env->cross;
           break;
-
         default:
           break;
       }
@@ -139,35 +171,19 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
         case EAST:
           angle = 90;
           break;
-
         case SOUTH:
           angle = 180;
           break;
-
         case WEST:
           angle = 270;
           break;
-
         default:
           break;
       }
 
-      // adjust width & height based on rotation
-      if (angle == 90 || angle == 270) {  // Swap width & height
-        rect.w = h / height;
-        rect.h = w / width;
-      } else {
-        rect.w = w / width;
-        rect.h = h / height;
-      }
-      rect.x = j * (int)(rect.w);
-      rect.y = i * (int)(rect.h);
+      rect.x = offset_x + j * rect.w;
+      rect.y = offset_y + i * rect.h;
 
-      // Center after swap
-      rect.x = j * (w / width) + ((w / width) - rect.w) / 2;
-      rect.y = i * (h / height) + ((h / height) - rect.h) / 2;
-
-      // Render the rotated texture inside the adjusted rectangle
       SDL_RenderCopyEx(ren, texture, NULL, &rect, angle, NULL, SDL_FLIP_NONE);
     }
   }
@@ -178,6 +194,30 @@ void render(SDL_Window *win, SDL_Renderer *ren, Env *env) {
     rect.x = w / 2 - rect.w / 2;
     rect.y = h / 2 - rect.h / 2;
     SDL_RenderCopy(ren, env->text_won, NULL, &rect);
+  }
+
+  /* Render Button Panel */
+  SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);  // keep black background
+  SDL_Rect panel = {w - button_area_width, 0, button_area_width, h};
+  SDL_RenderFillRect(ren, &panel);
+
+  /* Render Buttons */
+  int button_width = button_area_width * 0.8;
+  int button_height = h / 8;
+  int button_x = w - button_area_width + (button_area_width - button_width) / 2;
+  int button_y = (h - (7 * button_height + 6 * 10)) / 2;
+
+  // white background for buttons
+  SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
+
+  for (int i = 0; i < 7; i++) {
+    env->buttons[i].x = button_x;
+    env->buttons[i].y = button_y + i * (button_height + 10);
+    env->buttons[i].w = button_width;
+    env->buttons[i].h = button_height;
+
+    SDL_RenderFillRect(ren, &env->buttons[i]);
+    SDL_RenderCopy(ren, env->button_textures[i], NULL, &env->buttons[i]);
   }
 }
 
@@ -257,6 +297,11 @@ void clean(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   SDL_DestroyTexture(env->corner);
   SDL_DestroyTexture(env->tee);
   SDL_DestroyTexture(env->cross);
+  SDL_DestroyTexture(env->text_won);
+
+  for (int i = 0; i < 7; i++) {
+    SDL_DestroyTexture(env->button_textures[i]);
+  }
 
   free(env);
 }
