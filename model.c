@@ -258,7 +258,45 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
           break;
       }
     }
+
+    else if (mouse.x >= env->buttons[0].x && mouse.x <= env->buttons[0].x + env->buttons[0].w &&
+      mouse.y >= env->buttons[0].y && mouse.y <= env->buttons[0].y + env->buttons[0].h) {
+       game_solve(env->game);
+    }
+
+    else if (mouse.x >= env->buttons[1].x && mouse.x <= env->buttons[1].x + env->buttons[1].w &&
+      mouse.y >= env->buttons[1].y && mouse.y <= env->buttons[1].y + env->buttons[1].h) {
+        game_reset_orientation(env->game);
+    }
+
+    else if (mouse.x >= env->buttons[2].x && mouse.x <= env->buttons[2].x + env->buttons[2].w &&
+      mouse.y >= env->buttons[2].y && mouse.y <= env->buttons[2].y + env->buttons[2].h) {
+        game_shuffle_orientation(env->game);
+    }
+    
+    else if (mouse.x >= env->buttons[3].x && mouse.x <= env->buttons[3].x + env->buttons[3].w &&
+      mouse.y >= env->buttons[3].y && mouse.y <= env->buttons[3].y + env->buttons[3].h) {
+       game_redo(env->game);
+    }
+
+    else if (mouse.x >= env->buttons[4].x && mouse.x <= env->buttons[4].x + env->buttons[4].w &&
+      mouse.y >= env->buttons[4].y && mouse.y <= env->buttons[4].y + env->buttons[4].h) {
+       game_undo(env->game);
+    }
+    
+    else if (mouse.x >= env->buttons[5].x && mouse.x <= env->buttons[5].x + env->buttons[5].w &&
+      mouse.y >= env->buttons[5].y && mouse.y <= env->buttons[5].y + env->buttons[5].h) {
+       game_redo(env->game);
+    }
+    
+    else if (mouse.x >= env->buttons[6].x && mouse.x <= env->buttons[6].x + env->buttons[6].w &&
+      mouse.y >= env->buttons[6].y && mouse.y <= env->buttons[6].y + env->buttons[6].h) {
+       game_redo(env->game);
+    }
+    
   }
+
+  
 
   else if (e->type == SDL_KEYDOWN) {
     switch (e->key.keysym.sym) {
