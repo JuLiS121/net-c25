@@ -48,8 +48,8 @@ int main(int argc, char* argv[]) {
       if (quit) break;
     }
 
-    /* background in gray */
-    SDL_SetRenderDrawColor(ren, 0xA0, 0xA0, 0xA0, 0xFF);
+    /* background in black */
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
 
     /* render all what you want */
