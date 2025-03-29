@@ -109,7 +109,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 void renderPopup(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
-  SDL_Rect popup = {w / 2 - 300 / 2, h / 2 - 320 / 2, 300, 320};
+  SDL_Rect popup = {w / 2 - 350 / 2, h / 2 - 370 / 2, 350, 370};
 
   // Fill the background of the popup
   SDL_SetRenderDrawColor(ren, 30, 30, 30, 255);
@@ -119,10 +119,15 @@ void renderPopup(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int text_x = popup.x + 20;
   int text_y = popup.y + 30;
 
-  const char *button_labels[8] = {
-      "[r] Restart", "[o] Solve", "[c] Change Game", "[u] Shuffle",
-      "[z] Undo",    "[y] Redo",  "[s] Save ",       "[q] Quit Popup",
-  };
+  const char *button_labels[9] = {"Use the left and right click to play",
+                                  "[r] Restart",
+                                  "[o] Solve",
+                                  "[c] Change Game",
+                                  "[u] Shuffle",
+                                  "[z] Undo",
+                                  "[y] Redo",
+                                  "[s] Save ",
+                                  "[q] Quit Popup"};
 
   SDL_Color color = {255, 0, 0, 255};
 
@@ -135,7 +140,7 @@ void renderPopup(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   TTF_SetFontStyle(font, TTF_STYLE_BOLD);
 
   // Render each label as text
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < 9; i++) {
     SDL_Surface *text_surf =
         TTF_RenderText_Blended(font, button_labels[i], color);
     if (!text_surf) {
@@ -291,8 +296,8 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
   else if (e->type == SDL_MOUSEBUTTONDOWN) {
     SDL_Point mouse;
     SDL_GetMouseState(&mouse.x, &mouse.y);
-    int cell_width = env->rect.h;
-    int cell_height = env->rect.w;
+    int cell_width = env->rect.w;
+    int cell_height = env->rect.h;
     int current_col = (mouse.y - env->offset_y) / cell_width;
     int current_row = (mouse.x - env->offset_x) / cell_height;
 
