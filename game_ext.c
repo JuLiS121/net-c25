@@ -47,8 +47,8 @@ struct game_s *create_game_v2(uint h, uint w, bool is_wrapping) {
   state->height = h;
   state->width = w;
   state->wrapping = is_wrapping;
-  state->undo = NULL;
-  state->redo = NULL;
+  state->undo = queue_new();
+  state->redo = queue_new();
   return state;
 }
 

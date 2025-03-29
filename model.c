@@ -42,6 +42,7 @@ Env *init(SDL_Window *win, SDL_Renderer *ren, int argc, char *argv[]) {
 
   int w, h;
   SDL_GetWindowSize(win, &w, &h);
+  srand(time(NULL));
 
   /* init empty texture from PNG image */
   env->empty = IMG_LoadTexture(ren, "res/empty.png");
@@ -119,7 +120,7 @@ void renderPopup(SDL_Window *win, SDL_Renderer *ren, Env *env) {
   int text_y = popup.y + 30;
 
   const char *button_labels[8] = {
-      "[r] Restart", "[s] Solve", "[c] Change Game", "[u] Shuffle",
+      "[r] Restart", "[o] Solve", "[c] Change Game", "[u] Shuffle",
       "[z] Undo",    "[y] Redo",  "[s] Save ",       "[q] Quit Popup",
   };
 
@@ -327,7 +328,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         game_shuffle_orientation(env->game);
         break;
 
-      case SDLK_o:
+      case SDLK_s:
         game_save(env->game, "saved_game.txt");
         break;
 
@@ -343,7 +344,7 @@ bool process(SDL_Window *win, SDL_Renderer *ren, Env *env, SDL_Event *e) {
         game_redo(env->game);
         break;
 
-      case SDLK_s:
+      case SDLK_o:
         game_solve(env->game);
         break;
 
