@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Net Puzzle Game</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        text-align: center;
+      }
+      canvas {
+        border: 1px solid #000;
+        margin: 0 auto;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Net Puzzle Game</h1>
+
+    <div id="game-container">
+      <canvas id="canvas" width="500" height="500"></canvas>
+    </div>
+
+    <script>
+      // Image loading management
+      var pieceImages = {};
+      var imagesLoaded = false;
+      var totalImagesToLoad = 6;
+      var loadedImagesCount = 0;
+
+      // Preload all the piece images
+      function preloadImages(callback) {
+        const shapes = [
+          'empty',
+          'endpoint',
+          'segment',
+          'corner',
+          'tee',
+          'cross',
+        ];
+
+        const EMPTY = 0;
+        const ENDPOINT = 1;
+        const SEGMENT = 2;
+        const CORNER = 3;
+        const TEE = 4;
+        const CROSS = 5;
+
+        // Reset counter
+        loadedImagesCount = 0;
+
+        // Load all images
+        for (let shape = EMPTY; shape <= CROSS; shape++) {
+          const img = new Image();
+
+          // Set up load handler before setting src
+          img.onload = function () {
+            loadedImagesCount++;
+
+            if (loadedImagesCount === totalImagesToLoad) {
+              imagesLoaded = true;
+              if (callback) callback();
+            }
+          };
+
+          img.onerror = function () {
+            console.error(`Failed to load image: ./res/${shapes[shape]}.png`);
+            loadedImagesCount++; // Count errors too, so we don't get stuck
+
+            if (loadedImagesCount === totalImagesToLoad) {
+              imagesLoaded = true;
+              if (callback) callback();
+            }
+          };
+
+          img.src = `./res/${shapes[shape]}.png`;
+          pieceImages[shape] = img;
+        }
+      }
+
+      var Module = {
+        canvas: document.getElementById('canvas'),
+        onRuntimeInitialized: function () {
+          console.log('Game initialized');
+
+          // Preload images first, then set up game
+          preloadImages(function () {
+            initGame();
+          });
+        },
+      };
+
+      function initGame() {
+        // Initialize the game
+        Module.game = Module._new_default();
+
+        // Start the rendering loop
+        renderGame();
+      }
+
+      function renderGame() {
+        if (!Module.game) return;
+
+        var ctx = canvas.getContext('2d');
+        var rows = Module._nb_rows(Module.game);
+        var cols = Module._nb_cols(Module.game);
+        var cellWidth = canvas.width / cols;
+        var cellHeight = canvas.height / rows;
+
+        // Clear the canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw the grid and pieces
+        for (var i = 0; i < rows; i++) {
+          for (var j = 0; j < cols; j++) {
+            var x = j * cellWidth;
+            var y = i * cellHeight;
+
+            // Draw cell background
+            ctx.fillStyle = '#f0f0f0';
+            ctx.fillRect(x, y, cellWidth, cellHeight);
+            ctx.strokeStyle = '#999';
+            ctx.strokeRect(x, y, cellWidth, cellHeight);
+
+            // Get piece information
+            var shape = Module._get_piece_shape(Module.game, i, j);
+            var orientation = Module._get_piece_orientation(Module.game, i, j);
+
+            // Draw the piece based on shape and orientation
+            drawPiece(ctx, x, y, cellWidth, cellHeight, shape, orientation);
+          }
+        }
+
+        // Request next frame
+        requestAnimationFrame(renderGame);
+      }
+
+      // Draw piece using images
+      function drawPiece(ctx, x, y, width, height, shape, orientation) {
+        // Center of the cell
+        var centerX = x + width / 2;
+        var centerY = y + height / 2;
+
+        ctx.save();
+
+        // Move to the center of the cell
+        ctx.translate(centerX, centerY);
+
+        // Rotate based on orientation
+        const rotationAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+        ctx.rotate(rotationAngles[orientation]);
+
+        // Draw the image centered
+        const img = pieceImages[shape];
+        ctx.drawImage(img, -width / 2, -height / 2, width, height);
+
+        ctx.restore();
+      }
+    </script>
+
+    <!-- Load the JavaScript glue code -->
+    <script src="game.js"></script>
+  </body>
+</html>
