@@ -67,7 +67,7 @@
           };
 
           img.onerror = function () {
-            console.error(`Failed to load image: ./res/${shapes[shape]}.png`);
+            console.error(`Failed to load image: res/${shapes[shape]}.png`);
             loadedImagesCount++; // Count errors too, so we don't get stuck
 
             if (loadedImagesCount === totalImagesToLoad) {
@@ -76,7 +76,7 @@
             }
           };
 
-          img.src = `./res/${shapes[shape]}.png`;
+          img.src = `res/${shapes[shape]}.png`;
           pieceImages[shape] = img;
         }
       }
