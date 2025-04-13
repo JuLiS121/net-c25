@@ -159,6 +159,41 @@
 
         ctx.restore();
       }
+
+      var canvas = document.getElementById('canvas');
+
+      canvas.addEventListener('click', canvasLeftClick);
+      canvas.addEventListener('contextmenu', canvasRightClick);
+
+      function canvasLeftClick(event) {
+        event.preventDefault(); // prevent default context menu to appear...
+        // get relative cursor position in canvas
+        console.log("left click at position:", event.offsetX, event.offsetY);
+        let cell_width = 500 / 5;
+        let cell_height = 500 / 5;
+        let current_col = event.offsetY / cell_width;
+        let current_row = event.offsetX / cell_height;
+        if (current_col >= 0 && current_col < 5 &&
+          current_row >= 0 && current_row < 5) {
+            Module._play_move(Module.game, current_col, current_row, 1);
+        }
+        renderGame();
+      }
+
+      function canvasRightClick(event) {
+        event.preventDefault(); // prevent default context menu to appear...
+        // get relative cursor position in canvas
+        console.log("right click at position:", event.offsetX, event.offsetY);
+        let cell_width = 500 / 5;
+        let cell_height = 500 / 5;
+        let current_col = event.offsetY / cell_width;
+        let current_row = event.offsetX / cell_height;
+        if (current_col >= 0 && current_col < 5 &&
+          current_row >= 0 && current_row < 5) {
+            Module._play_move(Module.game, current_col, current_row, -1);
+        }
+        renderGame();
+      }
     </script>
 
     <!-- Load the JavaScript glue code -->
