@@ -7,18 +7,42 @@
       body {
         font-family: Arial, sans-serif;
         margin: 0;
-        padding: 20px;
+        padding: 0;
         text-align: center;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
       }
       canvas {
         border: 1px solid #000;
         margin: 0 auto;
         display: block;
       }
+      .buttons > button {
+        border: none;
+        border-radius: 10px;
+        padding: 10px;
+        color: white;
+        background-color: black;
+        margin-bottom: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 700;
+      }
     </style>
   </head>
   <body>
     <h1>Net Puzzle Game</h1>
+
+    <div class="buttons">
+      <button id="restart">Restart</button>
+      <button id="undo">Undo</button>
+      <button id="redo">Redo</button>
+      <button id="solve">Solve</button>
+      <button id="random">Random</button>
+    </div>
 
     <div id="game-container">
       <canvas id="canvas" width="500" height="500"></canvas>
@@ -99,6 +123,29 @@
 
         // Start the rendering loop
         renderGame();
+        buttonControls();
+      }
+
+      function buttonControls() {
+        document
+          .getElementById('restart')
+          .addEventListener('click', function () {
+            Module._restart(Module.game);
+          });
+        document.getElementById('undo').addEventListener('click', function () {
+          Module._undo(Module.game);
+        });
+        document.getElementById('redo').addEventListener('click', function () {
+          Module._redo(Module.game);
+        });
+        document.getElementById('solve').addEventListener('click', function () {
+          Module._solve(Module.game);
+        });
+        document
+          .getElementById('random')
+          .addEventListener('click', function () {
+            Module._random(Module.game);
+          });
       }
 
       function renderGame() {
@@ -168,14 +215,18 @@
       function canvasLeftClick(event) {
         event.preventDefault(); // prevent default context menu to appear...
         // get relative cursor position in canvas
-        console.log("left click at position:", event.offsetX, event.offsetY);
+        console.log('left click at position:', event.offsetX, event.offsetY);
         let cell_width = 500 / 5;
         let cell_height = 500 / 5;
         let current_col = event.offsetY / cell_width;
         let current_row = event.offsetX / cell_height;
-        if (current_col >= 0 && current_col < 5 &&
-          current_row >= 0 && current_row < 5) {
-            Module._play_move(Module.game, current_col, current_row, 1);
+        if (
+          current_col >= 0 &&
+          current_col < 5 &&
+          current_row >= 0 &&
+          current_row < 5
+        ) {
+          Module._play_move(Module.game, current_col, current_row, 1);
         }
         renderGame();
       }
@@ -183,14 +234,18 @@
       function canvasRightClick(event) {
         event.preventDefault(); // prevent default context menu to appear...
         // get relative cursor position in canvas
-        console.log("right click at position:", event.offsetX, event.offsetY);
+        console.log('right click at position:', event.offsetX, event.offsetY);
         let cell_width = 500 / 5;
         let cell_height = 500 / 5;
         let current_col = event.offsetY / cell_width;
         let current_row = event.offsetX / cell_height;
-        if (current_col >= 0 && current_col < 5 &&
-          current_row >= 0 && current_row < 5) {
-            Module._play_move(Module.game, current_col, current_row, -1);
+        if (
+          current_col >= 0 &&
+          current_col < 5 &&
+          current_row >= 0 &&
+          current_row < 5
+        ) {
+          Module._play_move(Module.game, current_col, current_row, -1);
         }
         renderGame();
       }
