@@ -61,14 +61,12 @@ void undo(game g) { game_undo(g); }
 EMSCRIPTEN_KEEPALIVE
 void redo(game g) { game_redo(g); }
 
-/*EMSCRIPTEN_KEEPALIVE
+EMSCRIPTEN_KEEPALIVE
 bool solve(game g) { return game_solve(g); }
 
 EMSCRIPTEN_KEEPALIVE
-game new_random(uint nb_rows, uint nb_cols, bool wrapping, uint nb_empty,
-                uint nb_extra) {
-  game g = game_random(nb_rows, nb_cols, wrapping, nb_empty, nb_extra);
-  return g;
-}*/
+game new_random(int nb_rows, int nb_cols, bool wrapping, int empty, int extra) {
+  return game_random(nb_rows, nb_cols, wrapping, empty, extra);
+}
 
 // EOF
