@@ -1,257 +1,266 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <meta charset="utf-8" />
-    <title>Net Puzzle Game</title>
-    <style>
-      body {
-        font-family: Arial, sans-serif;
-        margin: 0;
-        padding: 0;
-        text-align: center;
-        height: 100vh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-      }
-      canvas {
-        border: 1px solid #000;
-        margin: 0 auto;
-        display: block;
-      }
-      .buttons > button {
-        border: none;
-        border-radius: 10px;
-        padding: 10px;
-        color: white;
-        background-color: black;
-        margin-bottom: 8px;
-        cursor: pointer;
-        font-size: 16px;
-        font-weight: 700;
-      }
-    </style>
-  </head>
-  <body>
-    <h1>Net Puzzle Game</h1>
 
-    <div class="buttons">
-      <button id="restart">Restart</button>
-      <button id="undo">Undo</button>
-      <button id="redo">Redo</button>
-      <button id="solve">Solve</button>
-      <button id="random">Random</button>
-    </div>
+<head>
+  <meta charset="utf-8" />
+  <title>Net Puzzle Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
 
-    <div id="game-container">
-      <canvas id="canvas" width="500" height="500"></canvas>
-    </div>
+    canvas {
+      border: 1px solid #000;
+      margin: 0 auto;
+      display: block;
+    }
 
-    <script>
-      // Image loading management
-      var pieceImages = {};
-      var imagesLoaded = false;
-      var totalImagesToLoad = 6;
-      var loadedImagesCount = 0;
+    .buttons>button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      color: white;
+      background-color: black;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+  </style>
+</head>
 
-      // Preload all the piece images
-      function preloadImages(callback) {
-        const shapes = [
-          'empty',
-          'endpoint',
-          'segment',
-          'corner',
-          'tee',
-          'cross',
-        ];
+<body>
+  <h1>Net Puzzle Game</h1>
 
-        const EMPTY = 0;
-        const ENDPOINT = 1;
-        const SEGMENT = 2;
-        const CORNER = 3;
-        const TEE = 4;
-        const CROSS = 5;
+  <div class="buttons">
+    <button id="restart">Restart</button>
+    <button id="undo">Undo</button>
+    <button id="redo">Redo</button>
+    <button id="solve">Solve</button>
+    <button id="random">Random</button>
+  </div>
 
-        // Reset counter
-        loadedImagesCount = 0;
+  <div id="game-container">
+    <canvas id="canvas" width="500" height="500"></canvas>
+  </div>
 
-        // Load all images
-        for (let shape = EMPTY; shape <= CROSS; shape++) {
-          const img = new Image();
+  <script>
+    // Image loading management
+    var pieceImages = {};
+    var imagesLoaded = false;
+    var totalImagesToLoad = 6;
+    var loadedImagesCount = 0;
 
-          // Set up load handler before setting src
-          img.onload = function () {
-            loadedImagesCount++;
+    // Preload all the piece images
+    function preloadImages(callback) {
+      const shapes = [
+        'empty',
+        'endpoint',
+        'segment',
+        'corner',
+        'tee',
+        'cross',
+      ];
 
-            if (loadedImagesCount === totalImagesToLoad) {
-              imagesLoaded = true;
-              if (callback) callback();
-            }
-          };
+      const EMPTY = 0;
+      const ENDPOINT = 1;
+      const SEGMENT = 2;
+      const CORNER = 3;
+      const TEE = 4;
+      const CROSS = 5;
 
-          img.onerror = function () {
-            console.error(`Failed to load image: res/${shapes[shape]}.png`);
-            loadedImagesCount++; // Count errors too, so we don't get stuck
+      // Reset counter
+      loadedImagesCount = 0;
 
-            if (loadedImagesCount === totalImagesToLoad) {
-              imagesLoaded = true;
-              if (callback) callback();
-            }
-          };
+      // Load all images
+      for (let shape = EMPTY; shape <= CROSS; shape++) {
+        const img = new Image();
 
-          img.src = `res/${shapes[shape]}.png`;
-          pieceImages[shape] = img;
-        }
-      }
+        // Set up load handler before setting src
+        img.onload = function () {
+          loadedImagesCount++;
 
-      var Module = {
-        canvas: document.getElementById('canvas'),
-        onRuntimeInitialized: function () {
-          console.log('Game initialized');
-
-          // Preload images first, then set up game
-          preloadImages(function () {
-            initGame();
-          });
-        },
-      };
-
-      function initGame() {
-        // Initialize the game
-        Module.game = Module._new_default();
-
-        // Start the rendering loop
-        renderGame();
-        buttonControls();
-      }
-
-      function buttonControls() {
-        document
-          .getElementById('restart')
-          .addEventListener('click', function () {
-            Module._restart(Module.game);
-          });
-        document.getElementById('undo').addEventListener('click', function () {
-          Module._undo(Module.game);
-        });
-        document.getElementById('redo').addEventListener('click', function () {
-          Module._redo(Module.game);
-        });
-        document.getElementById('solve').addEventListener('click', function () {
-          Module._solve(Module.game);
-        });
-        document
-          .getElementById('random')
-          .addEventListener('click', function () {
-            Module._random(Module.game);
-          });
-      }
-
-      function renderGame() {
-        if (!Module.game) return;
-
-        var ctx = canvas.getContext('2d');
-        var rows = Module._nb_rows(Module.game);
-        var cols = Module._nb_cols(Module.game);
-        var cellWidth = canvas.width / cols;
-        var cellHeight = canvas.height / rows;
-
-        // Clear the canvas
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Draw the grid and pieces
-        for (var i = 0; i < rows; i++) {
-          for (var j = 0; j < cols; j++) {
-            var x = j * cellWidth;
-            var y = i * cellHeight;
-
-            // Draw cell background
-            ctx.fillStyle = '#f0f0f0';
-            ctx.fillRect(x, y, cellWidth, cellHeight);
-            ctx.strokeStyle = '#999';
-            ctx.strokeRect(x, y, cellWidth, cellHeight);
-
-            // Get piece information
-            var shape = Module._get_piece_shape(Module.game, i, j);
-            var orientation = Module._get_piece_orientation(Module.game, i, j);
-
-            // Draw the piece based on shape and orientation
-            drawPiece(ctx, x, y, cellWidth, cellHeight, shape, orientation);
+          if (loadedImagesCount === totalImagesToLoad) {
+            imagesLoaded = true;
+            if (callback) callback();
           }
+        };
+
+        img.onerror = function () {
+          console.error(`Failed to load image: res/${shapes[shape]}.png`);
+          loadedImagesCount++; // Count errors too, so we don't get stuck
+
+          if (loadedImagesCount === totalImagesToLoad) {
+            imagesLoaded = true;
+            if (callback) callback();
+          }
+        };
+
+        img.src = `res/${shapes[shape]}.png`;
+        pieceImages[shape] = img;
+      }
+    }
+
+    var Module = {
+      canvas: document.getElementById('canvas'),
+      onRuntimeInitialized: function () {
+        console.log('Game initialized');
+
+        // Preload images first, then set up game
+        preloadImages(function () {
+          initGame();
+        });
+      },
+    };
+
+    function initGame() {
+      // Initialize the game
+      Module.game = Module._new_default();
+
+      // Start the rendering loop
+      renderGame();
+      buttonControls();
+    }
+
+    function buttonControls() {
+      document
+        .getElementById('restart')
+        .addEventListener('click', function () {
+          Module._restart(Module.game);
+        });
+      document.getElementById('undo').addEventListener('click', function () {
+        Module._undo(Module.game);
+      });
+      document.getElementById('redo').addEventListener('click', function () {
+        Module._redo(Module.game);
+      });
+      document.getElementById('solve').addEventListener('click', function () {
+        Module._solve(Module.game);
+      });
+      document.getElementById('random').addEventListener('click', function () {
+        //var rows = (Math.random() * 5) + 1;
+        //var cols = (Math.random() * 5) + 1;
+        var wrapping = Math.random() * 2;
+        var extra = Math.random() * 10;
+        var empty = Math.random() * 10;
+        Module.game = Module._new_random(5, 5, wrapping, empty, extra);  //rows, cols, wrapping, empty, extra
+        Module._restart(Module.game);  //On appelle restart pour que le jeu soit mélangé
+      });
+    }
+
+    function renderGame() {
+      if (!Module.game) return;
+
+      var ctx = canvas.getContext('2d');
+      var rows = Module._nb_rows(Module.game);
+      var cols = Module._nb_cols(Module.game);
+      var cellWidth = canvas.width / cols;
+      var cellHeight = canvas.height / rows;
+
+      // Clear the canvas
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw the grid and pieces
+      for (var i = 0; i < rows; i++) {
+        for (var j = 0; j < cols; j++) {
+          var x = j * cellWidth;
+          var y = i * cellHeight;
+
+          // Draw cell background
+          ctx.fillStyle = '#f0f0f0';
+          ctx.fillRect(x, y, cellWidth, cellHeight);
+          ctx.strokeStyle = '#999';
+          ctx.strokeRect(x, y, cellWidth, cellHeight);
+
+          // Get piece information
+          var shape = Module._get_piece_shape(Module.game, i, j);
+          var orientation = Module._get_piece_orientation(Module.game, i, j);
+
+          // Draw the piece based on shape and orientation
+          drawPiece(ctx, x, y, cellWidth, cellHeight, shape, orientation);
         }
-
-        // Request next frame
-        requestAnimationFrame(renderGame);
       }
 
-      // Draw piece using images
-      function drawPiece(ctx, x, y, width, height, shape, orientation) {
-        // Center of the cell
-        var centerX = x + width / 2;
-        var centerY = y + height / 2;
+      // Request next frame
+      requestAnimationFrame(renderGame);
+    }
 
-        ctx.save();
+    // Draw piece using images
+    function drawPiece(ctx, x, y, width, height, shape, orientation) {
+      // Center of the cell
+      var centerX = x + width / 2;
+      var centerY = y + height / 2;
 
-        // Move to the center of the cell
-        ctx.translate(centerX, centerY);
+      ctx.save();
 
-        // Rotate based on orientation
-        const rotationAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
-        ctx.rotate(rotationAngles[orientation]);
+      // Move to the center of the cell
+      ctx.translate(centerX, centerY);
 
-        // Draw the image centered
-        const img = pieceImages[shape];
-        ctx.drawImage(img, -width / 2, -height / 2, width, height);
+      // Rotate based on orientation
+      const rotationAngles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
+      ctx.rotate(rotationAngles[orientation]);
 
-        ctx.restore();
+      // Draw the image centered
+      const img = pieceImages[shape];
+      ctx.drawImage(img, -width / 2, -height / 2, width, height);
+
+      ctx.restore();
+    }
+
+    var canvas = document.getElementById('canvas');
+
+    canvas.addEventListener('click', canvasLeftClick);
+    canvas.addEventListener('contextmenu', canvasRightClick);
+
+    function canvasLeftClick(event) {
+      event.preventDefault(); // prevent default context menu to appear...
+      // get relative cursor position in canvas
+      console.log('left click at position:', event.offsetX, event.offsetY);
+      let cell_width = 500 / 5;
+      let cell_height = 500 / 5;
+      let current_col = event.offsetY / cell_width;
+      let current_row = event.offsetX / cell_height;
+      if (
+        current_col >= 0 &&
+        current_col < 5 &&
+        current_row >= 0 &&
+        current_row < 5
+      ) {
+        Module._play_move(Module.game, current_col, current_row, 1);
       }
+      renderGame();
+    }
 
-      var canvas = document.getElementById('canvas');
-
-      canvas.addEventListener('click', canvasLeftClick);
-      canvas.addEventListener('contextmenu', canvasRightClick);
-
-      function canvasLeftClick(event) {
-        event.preventDefault(); // prevent default context menu to appear...
-        // get relative cursor position in canvas
-        console.log('left click at position:', event.offsetX, event.offsetY);
-        let cell_width = 500 / 5;
-        let cell_height = 500 / 5;
-        let current_col = event.offsetY / cell_width;
-        let current_row = event.offsetX / cell_height;
-        if (
-          current_col >= 0 &&
-          current_col < 5 &&
-          current_row >= 0 &&
-          current_row < 5
-        ) {
-          Module._play_move(Module.game, current_col, current_row, 1);
-        }
-        renderGame();
+    function canvasRightClick(event) {
+      event.preventDefault(); // prevent default context menu to appear...
+      // get relative cursor position in canvas
+      console.log('right click at position:', event.offsetX, event.offsetY);
+      let cell_width = 500 / 5;
+      let cell_height = 500 / 5;
+      let current_col = event.offsetY / cell_width;
+      let current_row = event.offsetX / cell_height;
+      if (
+        current_col >= 0 &&
+        current_col < 5 &&
+        current_row >= 0 &&
+        current_row < 5
+      ) {
+        Module._play_move(Module.game, current_col, current_row, -1);
       }
+      renderGame();
+    }
+  </script>
 
-      function canvasRightClick(event) {
-        event.preventDefault(); // prevent default context menu to appear...
-        // get relative cursor position in canvas
-        console.log('right click at position:', event.offsetX, event.offsetY);
-        let cell_width = 500 / 5;
-        let cell_height = 500 / 5;
-        let current_col = event.offsetY / cell_width;
-        let current_row = event.offsetX / cell_height;
-        if (
-          current_col >= 0 &&
-          current_col < 5 &&
-          current_row >= 0 &&
-          current_row < 5
-        ) {
-          Module._play_move(Module.game, current_col, current_row, -1);
-        }
-        renderGame();
-      }
-    </script>
+  <!-- Load the JavaScript glue code -->
+  <script src="game.js"></script>
+</body>
 
-    <!-- Load the JavaScript glue code -->
-    <script src="game.js"></script>
-  </body>
 </html>
