@@ -224,8 +224,8 @@
       event.preventDefault(); // prevent default context menu to appear...
       // get relative cursor position in canvas
       console.log('left click at position:', event.offsetX, event.offsetY);
-      let cell_width = 500 / 5;
-      let cell_height = 500 / 5;
+      let cell_width = 500 / Module._nb_cols(Module.game);
+      let cell_height = 500 / Module._nb_rows(Module.game);
       let current_col = event.offsetY / cell_width;
       let current_row = event.offsetX / cell_height;
       if (
@@ -243,8 +243,8 @@
       event.preventDefault(); // prevent default context menu to appear...
       // get relative cursor position in canvas
       console.log('right click at position:', event.offsetX, event.offsetY);
-      let cell_width = 500 / 5;
-      let cell_height = 500 / 5;
+      let cell_width = 500 / Module._nb_cols(Module.game);
+      let cell_height = 500 / Module._nb_rows(Module.game);
       let current_col = event.offsetY / cell_width;
       let current_row = event.offsetX / cell_height;
       if (
